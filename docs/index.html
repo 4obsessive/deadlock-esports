@@ -197,6 +197,7 @@
   .board .hicos { display: flex; gap: 3px; }
   .board td.num.w { color: var(--accent, #3ddc97); } .board td.num.l { color: #e5636a; }
   .allnote { margin: 4px 0 10px; }
+  .mwin { color: var(--accent); margin-left: 4px; }
   .board .pname { display: flex; align-items: center; gap: 7px; font: 700 14px var(--body); white-space: nowrap; }
   .board .kda { font: 700 14px var(--cond); letter-spacing: .04em; white-space: nowrap; }
   .bbtn { background: none; border: 1px solid var(--line-2); color: var(--muted); font: 700 11px var(--cond); letter-spacing: .1em; padding: 2px 7px; cursor: pointer; border-radius: 2px; }
@@ -452,9 +453,9 @@ function viewSeries(evId, idx, mapNo) {
     '<div class="sr-mid"><b>' + esc(s.stage) + "</b>" + esc(shortName(t.name)) + "<br>" + dateRange(t, true) + "</div>" +
     '<div class="sr-team r">' + tlink(s.b) + badge(s.b) + '</div><div class="sr-score ' + (s.sb > s.sa ? "w" : "l") + '">' + s.sb + "</div></div>" +
     '<div class="maptabs">' + (withStats.length > 1 ? '<button data-map="all" class="' + (all ? "on" : "") + '">All matches</button>' : "") + maps.map(function (m, i) {
-      return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.stats ? "" : " <small>no stats</small>") + "</button>";
+      return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.stats ? ' <span class="mwin" id="mwin' + i + '"></span>' : " <small>no stats</small>") + "</button>";
     }).join("") + '<span class="mid" id="mapid"></span></div><div id="mapview"><div class="empty">Loading map…</div></div></div>';
-  setTimeout(function () { if (all) loadAll(s, withStats); else loadMap(t, s, maps[cur]); }, 0);
+  setTimeout(function () { if (all) loadAll(s, withStats); else loadMap(t, s, maps[cur]); mapWinners(maps); }, 0);
   return '<div class="wrap">' + head + '<div class="src">Match data: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> · series: <a href="' +
     esc(s.url) + '" target="_blank" rel="noopener">edl.gg</a></div></div>';
 }
@@ -468,6 +469,19 @@ function loadMap(t, s, map) {
     ASSETS = r[0]; MATCHES[map.id] = r[1];
     if (document.getElementById("mapview") === box) box.innerHTML = mapHtml(r[1]);
   }).catch(function (e) { box.innerHTML = '<div class="empty">Could not load map: ' + esc(e.message) + "</div>"; });
+}
+
+// The tag of the team that won each map, next to its tab.
+function mapWinners(maps) {
+  maps.forEach(function (map, i) {
+    if (!map.stats) return;
+    Promise.resolve(MATCHES[map.id] || getJSON("matches/" + map.id + ".json")).then(function (m) {
+      MATCHES[map.id] = m;
+      var w = m.teams.filter(function (x) { return x.won; })[0];
+      var el = document.getElementById("mwin" + i);
+      if (w && el) el.textContent = team(w.name).tag || w.name;
+    }).catch(function () {});
+  });
 }
 
 // Every map of the series together: totals per player and one hero icon per map, as edl.gg shows it.
