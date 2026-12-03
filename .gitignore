@@ -1,0 +1,4 @@
+backup/
+vpk/
+*.vpk
+__pycache__/

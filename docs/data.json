@@ -1,0 +1,108 @@
+{
+  "source": "edl.gg",
+  "snapshot": "2026-12-03",
+  "note": "Prototype snapshot copied once from edl.gg. Not live data.",
+  "teams": {
+    "Leviathan":     {"tag": "LEV",   "logo": "https://media.edl.gg/gallery/team/c8c209f5-3dfe-40bf-bbe8-473e99620297/image.webp?v=1788379629446", "players": ["KZ:ABL", "BG:Dimov", "RU:overseas", "RU:empty dreams", "RU:sanya_sniper", "RU:together"]},
+    "Buff Enjoyers": {"tag": "BUFF",  "logo": "https://media.edl.gg/teams/buff_enjoyers_8u32l8u.png", "players": ["RU:obikym", "GB:_SCTlystic", "DE:vraic", "NL:cosmetical", "GB:Zerggy", "SE:Hoot"]},
+    "Kastalia":      {"tag": "KSTL",  "logo": "https://media.edl.gg/gallery/team/e8f25a47-9b19-4c0c-bac1-05bf7e5c899f/image.webp?v=1790194408768", "players": ["BY:oses", "SE:kapten", "RU:Reyache", "RU:balaclava", "RU:Tas", "RU:zxcbobi"]},
+    "mischief":      {"tag": "MSCF",  "logo": "https://media.edl.gg/gallery/team/a80bea69-8de6-4bb9-aa00-b6f0b42ce780/image.webp?v=1793215573022", "players": ["RU:SURGERY", "UA:apacycle", "UA:freemok", "BY:SunnyDrive", "RU:Dorian", "RU:Werkom"]},
+    "Aquamarine":    {"tag": "AQUA",  "logo": null, "players": ["UA:sai", "RU:Mayonese", "BY:Inders", "RU:Ayrien", "UA:w3aky", "RU:qult", "RU:sika", "RU:kENYF"]},
+    "Lost Whisper":  {"tag": "LSWP",  "logo": null, "players": ["RU:saintmxsm", "RU:arzo", "BY:cantsaymeow", "RU:iRezUmi", "RU:lorence", "RU:pomson"]},
+    "Evil Comp":     {"tag": "EVIL",  "logo": null, "players": ["SE:Snaps", "GB:B3AN", "GB:mana", "LU:ghoul", "GB:Jakey", "NL:Jaw"]},
+    "Cloud9":        {"tag": "C9",    "logo": "https://media.edl.gg/gallery/team/9f6c0f7c-d98a-4141-afc7-a39e8f8d3c03/image.webp?v=1794250190658", "players": ["CA:average", "CA:League", "US:Zeno", "US:Lomein", "US:Saiah", "US:JonJon"]},
+    "YFP":           {"tag": "YFP",   "logo": "https://media.edl.gg/gallery/team/0ea55114-fc57-4b88-b4a3-f971ec260ea3/image.webp?v=1791998435494", "players": ["US:Goober", "US:Zirbzy", "CA:braeden", "US:Lefaa", "US:Calculator", "CA:rocaine"]},
+    "NTMR":          {"tag": "NTMR",  "logo": "https://media.edl.gg/gallery/team/f79dba48-69ae-4692-94fb-9055df68322c/image.webp?v=1795465816252", "players": ["BR:1Worst", "BR:machine", "BR:LaroKashi", "BR:soyer", "BR:bacas", "BR:Sniper"]},
+    "AUSKR":         {"tag": "AUSKR", "logo": "https://media.edl.gg/teams/auskr.png", "players": []},
+    "OT":            {"tag": "OT",    "logo": "https://media.edl.gg/teams/OT_logo.png", "players": []},
+    "Pig8":          {"tag": "Pig8",  "logo": "https://media.edl.gg/gallery/team/20ded221-faf9-4860-97da-03291b11a7f7/image.webp?v=1793214983142", "players": []}
+  },
+  "tournaments": [
+    {
+      "id": "1win-tourney-6", "name": "1win Tourney 6", "organizer": "1win", "region": "EU", "status": "upcoming",
+      "start": "2026-12-08", "end": "2026-12-13", "prize": 11000, "url": "https://edl.gg/events",
+      "logo": "https://media.edl.gg/gallery/organizer/3f6214a3-6097-4122-a52e-19ccf07aea56/image.webp?v=1787609764316",
+      "teams": [], "placements": [], "series": []
+    },
+    {
+      "id": "nocturne-swim-6", "name": "Nocturne Swim 6", "organizer": "Nocturne Swim", "region": "APAC", "status": "upcoming",
+      "start": "2026-12-06", "end": "2026-12-06", "prize": 530, "url": "https://edl.gg/events/nocturne-swim-6",
+      "logo": "https://media.edl.gg/gallery/event/a28049a3-64fa-4527-9dd0-37588099d452/image.webp?v=1791587333176",
+      "teams": ["AUSKR", "OT", "Pig8"], "placements": [],
+      "series": [
+        {"stage": "Semifinals", "a": "TBD", "b": "TBD", "sa": null, "sb": null},
+        {"stage": "Semifinals", "a": "TBD", "b": "TBD", "sa": null, "sb": null},
+        {"stage": "Third Place Decider", "a": "TBD", "b": "TBD", "sa": null, "sb": null},
+        {"stage": "Finals", "a": "TBD", "b": "TBD", "sa": null, "sb": null}
+      ]
+    },
+    {
+      "id": "deadlock-night-shift-5-apac", "name": "Deadlock Night Shift 5 APAC", "organizer": "Night Shift", "region": "APAC", "status": "upcoming",
+      "start": "2026-12-04", "end": "2026-12-04", "prize": 500, "url": "https://edl.gg/events",
+      "logo": "https://media.edl.gg/gallery/organizer/228e5777-7a2c-4628-87f8-1a0d3c3c223f/image.webp?v=1782163147392",
+      "teams": [], "placements": [], "series": []
+    },
+    {
+      "id": "deadlock-night-shift-67-na", "name": "Deadlock Night Shift 67 NA", "organizer": "Night Shift", "region": "NA", "status": "completed",
+      "start": "2026-12-03", "end": "2026-12-03", "prize": 1000, "url": "https://edl.gg/events/deadlock-night-shift-67-na",
+      "logo": "https://media.edl.gg/gallery/organizer/228e5777-7a2c-4628-87f8-1a0d3c3c223f/image.webp?v=1782163147392",
+      "mvp": "JonJon",
+      "teams": ["Cloud9", "YFP", "NTMR"],
+      "placements": [{"place": 1, "team": "Cloud9", "prize": 1000}, {"place": 2, "team": "YFP"}, {"place": 3, "team": "NTMR"}],
+      "series": [
+        {"stage": "Grand Final", "a": "Cloud9", "b": "YFP", "sa": 2, "sb": 0},
+        {"stage": "Challenger", "a": "YFP", "b": "NTMR", "sa": 1, "sb": 0}
+      ]
+    },
+    {
+      "id": "deadlock-night-shift-67-eu", "name": "Deadlock Night Shift 67 EU", "organizer": "Night Shift", "region": "EU", "status": "completed",
+      "start": "2026-12-02", "end": "2026-12-02", "prize": 1000, "url": "https://edl.gg/events/deadlock-night-shift-67-eu",
+      "logo": "https://media.edl.gg/gallery/organizer/228e5777-7a2c-4628-87f8-1a0d3c3c223f/image.webp?v=1782163147392",
+      "mvp": "overseas",
+      "teams": ["Leviathan", "Kastalia", "Buff Enjoyers"],
+      "placements": [{"place": 1, "team": "Leviathan", "prize": 1000}, {"place": 2, "team": "Kastalia"}, {"place": 3, "team": "Buff Enjoyers"}],
+      "series": [
+        {"stage": "Grand Final", "a": "Leviathan", "b": "Kastalia", "sa": 2, "sb": 1},
+        {"stage": "Challenger", "a": "Kastalia", "b": "Buff Enjoyers", "sa": 1, "sb": 0}
+      ]
+    },
+    {
+      "id": "1win-tourney-5", "name": "1win Tourney 5", "organizer": "1win", "region": "EU", "status": "completed",
+      "start": "2026-11-24", "end": "2026-11-29", "prize": 11000, "url": "https://edl.gg/events/1win-tourney-5",
+      "logo": "https://media.edl.gg/gallery/organizer/3f6214a3-6097-4122-a52e-19ccf07aea56/image.webp?v=1787609764316",
+      "teams": ["Leviathan", "Buff Enjoyers", "Kastalia", "mischief", "Aquamarine", "Lost Whisper", "Evil Comp"],
+      "placements": [
+        {"place": 1, "team": "Leviathan", "prize": 5000}, {"place": 2, "team": "Buff Enjoyers", "prize": 3000},
+        {"place": 3, "team": "Kastalia", "prize": 1000}, {"place": 4, "team": "mischief", "prize": 1000},
+        {"place": 5, "team": "Aquamarine", "prize": 500}, {"place": 6, "team": "Lost Whisper", "prize": 300},
+        {"place": 7, "team": "Evil Comp", "prize": 200}
+      ],
+      "series": [
+        {"stage": "Finals", "a": "Leviathan", "b": "Buff Enjoyers", "sa": 3, "sb": 0},
+        {"stage": "Semifinals", "a": "Leviathan", "b": "mischief", "sa": 2, "sb": 0},
+        {"stage": "Semifinals", "a": "Buff Enjoyers", "b": "Kastalia", "sa": 2, "sb": 1},
+        {"stage": "Group · Day 5", "a": "Leviathan", "b": "Kastalia", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 5", "a": "Leviathan", "b": "Buff Enjoyers", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 5", "a": "Buff Enjoyers", "b": "mischief", "sa": 1, "sb": 1},
+        {"stage": "Group · Day 5", "a": "mischief", "b": "Lost Whisper", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 4", "a": "Buff Enjoyers", "b": "Evil Comp", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 4", "a": "Kastalia", "b": "Evil Comp", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 4", "a": "Kastalia", "b": "Aquamarine", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 4", "a": "Leviathan", "b": "Lost Whisper", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 3", "a": "Buff Enjoyers", "b": "Kastalia", "sa": 1, "sb": 1},
+        {"stage": "Group · Day 3", "a": "Leviathan", "b": "Evil Comp", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 3", "a": "Leviathan", "b": "Aquamarine", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 3", "a": "mischief", "b": "Aquamarine", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 2", "a": "Kastalia", "b": "mischief", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 2", "a": "Buff Enjoyers", "b": "Aquamarine", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 2", "a": "Aquamarine", "b": "Lost Whisper", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 2", "a": "Lost Whisper", "b": "Evil Comp", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 2", "a": "Kastalia", "b": "Lost Whisper", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 1", "a": "Buff Enjoyers", "b": "Lost Whisper", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 1", "a": "Leviathan", "b": "mischief", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 1", "a": "mischief", "b": "Evil Comp", "sa": 2, "sb": 0},
+        {"stage": "Group · Day 1", "a": "Aquamarine", "b": "Evil Comp", "sa": 2, "sb": 0}
+      ]
+    }
+  ]
+}
