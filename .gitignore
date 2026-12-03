@@ -2,3 +2,4 @@ backup/
 vpk/
 *.vpk
 __pycache__/
+tools/cache/

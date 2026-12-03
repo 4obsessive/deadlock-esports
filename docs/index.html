@@ -162,6 +162,50 @@
   .empty { color: var(--muted); padding: 14px; }
   .src { margin-top: 30px; color: var(--muted); font: 600 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
   .src a { color: var(--accent); }
+  /* ---------- series page ---------- */
+  a.m { transition: background-color .12s; }
+  a.m:hover { background: var(--panel-2); }
+  a.m .st::after { content: " ›"; color: var(--accent); }
+  a.bm { display: block; } a.bm:hover { border-color: var(--accent-dim); }
+  .sr-head { display: grid; grid-template-columns: 80px 1fr auto 1fr 80px; align-items: center; padding: 22px 26px; border-bottom: 1px solid var(--accent); }
+  .sr-score { font: 700 54px/1 var(--cond); text-align: center; }
+  .sr-team { display: flex; align-items: center; gap: 14px; font: 700 28px var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+  .sr-team.r { justify-content: flex-end; }
+  .sr-team img, .sr-team .tag { width: 52px; height: 52px; font-size: 13px; }
+  .sr-mid { text-align: center; padding: 0 20px; font: 700 13px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .sr-mid b { display: block; color: var(--accent); font-size: 15px; }
+  .maptabs { display: flex; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .maptabs button {
+    background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer;
+    font: 700 15px var(--cond); letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px;
+  }
+  .maptabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .maptabs button small { color: var(--muted); margin-left: 4px; }
+  .maptabs .mid { margin-left: auto; color: var(--muted); font: 600 12px var(--cond); letter-spacing: .08em; }
+  .summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); font: 700 16px var(--cond); letter-spacing: .06em; }
+  .summary .r { text-align: right; }
+  .summary .c { color: var(--muted); font-size: 14px; padding: 0 16px; }
+  .chart { padding: 10px 16px 6px; border-bottom: 1px solid var(--line); }
+  .chart svg { width: 100%; height: 190px; display: block; }
+  .chart text { fill: var(--muted); font: 600 11px var(--cond); }
+  .boards { display: grid; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1100px) { .boards { grid-template-columns: 1fr; } }
+  .board + .board { border-left: 1px solid var(--line); }
+  .board table td, .board table th { padding: 7px 8px; }
+  .board th:first-child, .board td:first-child { padding-left: 14px; }
+  .board .hico { width: 28px; height: 28px; border-radius: 2px; object-fit: cover; display: block; }
+  .board .pname { display: flex; align-items: center; gap: 7px; font: 700 14px var(--body); white-space: nowrap; }
+  .board .kda { font: 700 14px var(--cond); letter-spacing: .04em; white-space: nowrap; }
+  .bbtn { background: none; border: 1px solid var(--line-2); color: var(--muted); font: 700 11px var(--cond); letter-spacing: .1em; padding: 2px 7px; cursor: pointer; border-radius: 2px; }
+  .bbtn:hover, .bbtn.on { color: var(--accent); border-color: var(--accent-dim); }
+  tr.buildrow td { background: var(--panel-2); padding: 10px 14px; }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .it { position: relative; width: 40px; text-align: center; }
+  .it img { width: 40px; height: 40px; border-radius: 3px; display: block; border: 1px solid var(--line-2); background: #0d100f; }
+  .it.weapon img { border-color: #8a5a1e; } .it.vitality img { border-color: #3f7d2a; } .it.spirit img { border-color: #6a3f9a; }
+  .it.sold { opacity: .35; }
+  .it span { display: block; font: 600 10px var(--cond); color: var(--muted); margin-top: 2px; }
+  .legend { margin-top: 8px; color: var(--muted); font: 600 11px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
   .team-hero { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-bottom: 1px solid var(--accent); margin-bottom: 20px; }
   .team-hero img { width: 64px; height: 64px; object-fit: contain; }
   .team-hero h1 { margin: 0; font: 700 34px/1 var(--cond); text-transform: uppercase; letter-spacing: .03em; }
@@ -227,14 +271,22 @@ function eventCard(t) {
     '<div class="ev-foot">' + left + "<span>" + status(t.status) + ' &nbsp;<span class="prize">' + money(t.prize) + "</span></span></div></a>";
 }
 
-function matchRow(m, stage) {
+function seriesHref(t, i) {
+  var s = t.series[i];
+  return s && s.maps && s.maps.some(function (x) { return x.stats; }) ? "#/series/" + t.id + "/" + i : null;
+}
+
+// With href the whole row links to the series page (no nested team links).
+function matchRow(m, stage, href) {
   var done = m.sa != null;
   var ca = !done ? "" : m.sa > m.sb ? "w" : m.sa < m.sb ? "l" : "d";
   var cb = !done ? "" : m.sb > m.sa ? "w" : m.sb < m.sa ? "l" : "d";
-  return '<div class="m"><div class="t">' + badge(m.a) + "<span>" + tlink(m.a, team(m.a).tag) + "</span></div>" +
+  var name = function (n) { return href ? esc(team(n).tag) : tlink(n, team(n).tag); };
+  var tagOpen = href ? '<a class="m" href="' + href + '">' : '<div class="m">';
+  return tagOpen + '<div class="t">' + badge(m.a) + "<span>" + name(m.a) + "</span></div>" +
     '<div class="sc">' + (done ? '<span class="' + ca + '">' + m.sa + '</span> – <span class="' + cb + '">' + m.sb + "</span>" : '<span class="muted">VS</span>') + "</div>" +
-    '<div class="t r">' + badge(m.b) + "<span>" + tlink(m.b, team(m.b).tag) + "</span></div>" +
-    '<div class="st">' + esc(stage || m.stage) + "</div></div>";
+    '<div class="t r">' + badge(m.b) + "<span>" + name(m.b) + "</span></div>" +
+    '<div class="st">' + esc(stage || m.stage) + "</div>" + (href ? "</a>" : "</div>");
 }
 
 function rosterGrid(players) {
@@ -256,7 +308,7 @@ function viewHome() {
   var up = DATA.tournaments.filter(function (t) { return t.status !== "completed"; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
   var done = DATA.tournaments.filter(function (t) { return t.status === "completed"; }).sort(function (a, b) { return a.end < b.end ? 1 : -1; });
   var latest = [];
-  done.forEach(function (t) { t.series.slice(0, 3).forEach(function (s) { latest.push(matchRow(s, shortName(t.name) + " · " + s.stage)); }); });
+  done.forEach(function (t) { t.series.slice(0, 3).forEach(function (s, i) { latest.push(matchRow(s, shortName(t.name) + " · " + s.stage, seriesHref(t, i))); }); });
   return '<div class="wrap"><section><h2>Upcoming</h2><div class="grid">' + up.map(eventCard).join("") + "</div></section>" +
     '<section class="cols" style="margin-top:30px"><div><h2>Latest results</h2><div class="box mlist">' + latest.slice(0, 8).join("") + "</div></div>" +
     '<div><h2>Recent events</h2><div class="grid">' + done.map(eventCard).join("") + "</div></div></section></div>";
@@ -286,16 +338,16 @@ function standings(t) {
     .sort(function (x, y) { return (y.w * 3 + y.d) - (x.w * 3 + x.d) || (y.mw - y.ml) - (x.mw - x.ml); });
 }
 
-function bm(s) {
-  var done = s.sa != null;
-  var row = function (n, sc, other) {
-    var c = !done ? "" : sc > other ? "w" : sc < other ? "l" : "d";
-    return '<div class="row">' + badge(n) + "<span>" + tlink(n, team(n).tag) + '</span><b class="' + c + '">' + (done ? sc : "–") + "</b></div>";
-  };
-  return '<div class="bm">' + row(s.a, s.sa, s.sb) + row(s.b, s.sb, s.sa) + "</div>";
-}
-
 function bracketHtml(t) {
+  var bm = function (s) {
+    var href = seriesHref(t, t.series.indexOf(s));
+    var done = s.sa != null;
+    var row = function (n, sc, other) {
+      var c = !done ? "" : sc > other ? "w" : sc < other ? "l" : "d";
+      return '<div class="row">' + badge(n) + "<span>" + (href ? esc(team(n).tag) : tlink(n, team(n).tag)) + '</span><b class="' + c + '">' + (done ? sc : "–") + "</b></div>";
+    };
+    return (href ? '<a class="bm" href="' + href + '">' : '<div class="bm">') + row(s.a, s.sa, s.sb) + row(s.b, s.sb, s.sa) + (href ? "</a>" : "</div>");
+  };
   var po = t.series.filter(function (s) { return !/^Group/.test(s.stage); });
   if (!po.length) return "";
   var first = po.filter(function (s) { return /Semifinal|Challenger/.test(s.stage); });
@@ -328,7 +380,7 @@ function viewEvent(id) {
   var teams = cards ? "<section><h2>" + (t.placements.length ? "Standings" : "Teams") + '</h2><div class="grid">' + cards + "</div></section>" : "";
 
   var matches = t.series.length
-    ? '<div class="box mlist">' + t.series.map(function (s) { return matchRow(s); }).join("") + "</div>"
+    ? '<div class="box mlist">' + t.series.map(function (s, i) { return matchRow(s, null, seriesHref(t, i)); }).join("") + "</div>"
     : '<div class="box empty">Schedule not announced yet.</div>';
 
   var st = standings(t);
@@ -368,7 +420,7 @@ function viewTeam(name) {
   }).join("");
   var res = [];
   DATA.tournaments.forEach(function (ev) {
-    ev.series.forEach(function (s) { if (s.sa != null && (s.a === name || s.b === name)) res.push(matchRow(s, shortName(ev.name) + " · " + s.stage)); });
+    ev.series.forEach(function (s, i) { if (s.sa != null && (s.a === name || s.b === name)) res.push(matchRow(s, shortName(ev.name) + " · " + s.stage, seriesHref(ev, i))); });
   });
   return '<div class="wrap"><a class="back" href="#/teams">← All teams</a>' +
     '<div class="box team-hero">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : "") + "<div><h1>" + esc(name) + '</h1><div class="ev-meta"><span>' + esc(t.tag) + "</span></div></div></div>" +
@@ -377,11 +429,112 @@ function viewTeam(name) {
     '</div><div><h2>Results</h2><div class="box mlist">' + (res.length ? res.join("") : '<div class="empty">No results yet.</div>') + "</div></div></section></div>";
 }
 
+/* ---------- series page: maps, soul lead chart, scoreboard, builds ---------- */
+var ASSETS = null, MATCHES = {};
+function getJSON(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }); }
+function clock(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function kfmt(n) { return Math.abs(n) >= 1000 ? (n / 1000).toFixed(Math.abs(n) >= 10000 ? 0 : 1) + "k" : String(n); }
+
+function viewSeries(evId, idx, mapNo) {
+  var t = DATA.tournaments.filter(function (x) { return x.id === evId; })[0];
+  var s = t && t.series[+idx];
+  if (!s) return '<div class="empty">Series not found.</div>';
+  var maps = s.maps || [];
+  var cur = Math.min(+(mapNo || 1), maps.length) - 1;
+  var head = '<a class="back" href="#/event/' + t.id + '">← ' + esc(t.name) + '</a><div class="box">' +
+    '<div class="sr-head"><div class="sr-score ' + (s.sa > s.sb ? "w" : "l") + '">' + s.sa + '</div>' +
+    '<div class="sr-team">' + badge(s.a) + tlink(s.a) + '</div>' +
+    '<div class="sr-mid"><b>' + esc(s.stage) + "</b>" + esc(shortName(t.name)) + "<br>" + dateRange(t, true) + "</div>" +
+    '<div class="sr-team r">' + tlink(s.b) + badge(s.b) + '</div><div class="sr-score ' + (s.sb > s.sa ? "w" : "l") + '">' + s.sb + "</div></div>" +
+    '<div class="maptabs">' + maps.map(function (m, i) {
+      return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.stats ? "" : " <small>no stats</small>") + "</button>";
+    }).join("") + '<span class="mid" id="mapid"></span></div><div id="mapview"><div class="empty">Loading map…</div></div></div>';
+  setTimeout(function () { loadMap(t, s, maps[cur]); }, 0);
+  return '<div class="wrap">' + head + '<div class="src">Match data: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> · series: <a href="' +
+    esc(s.url) + '" target="_blank" rel="noopener">edl.gg</a></div></div>';
+}
+
+function loadMap(t, s, map) {
+  var box = document.getElementById("mapview");
+  if (!box || !map) return;
+  document.getElementById("mapid").textContent = "Match ID " + map.id;
+  if (!map.stats) { box.innerHTML = '<div class="empty">No stats available for this map.</div>'; return; }
+  Promise.all([ASSETS || getJSON("assets.json"), MATCHES[map.id] || getJSON("matches/" + map.id + ".json")]).then(function (r) {
+    ASSETS = r[0]; MATCHES[map.id] = r[1];
+    if (document.getElementById("mapview") === box) box.innerHTML = mapHtml(r[1]);
+  }).catch(function (e) { box.innerHTML = '<div class="empty">Could not load map: ' + esc(e.message) + "</div>"; });
+}
+
+function leadChart(m) {
+  var W = 1000, H = 190, P = 34, lead = m.lead;
+  var max = Math.max(5000, Math.max.apply(null, lead.map(function (x) { return Math.abs(x[1]); })));
+  var step = max > 40000 ? 20000 : max > 20000 ? 10000 : 5000;
+  max = Math.ceil(max / step) * step;
+  var x = function (t) { return P + (W - P - 6) * t / m.duration; };
+  var y = function (v) { return H / 2 - (H / 2 - 12) * v / max; };
+  var line = lead.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1); }).join("");
+  var area = line + "L" + x(m.duration) + "," + y(0) + "L" + x(0) + "," + y(0) + "Z";
+  var grid = "";
+  for (var v = -max; v <= max; v += step) {
+    grid += '<line x1="' + P + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v ? "#1c2321" : "#2d3632") + '"/>' +
+      '<text x="' + (P - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v > 0 ? "+" : "") + kfmt(v) + "</text>";
+  }
+  for (var tm = 300; tm < m.duration; tm += 300) grid += '<text x="' + x(tm) + '" y="' + (H - 2) + '" text-anchor="middle">' + tm / 60 + ":00</text>";
+  return '<div class="chart"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
+    '<defs><clipPath id="cpTop"><rect x="0" y="0" width="' + W + '" height="' + y(0) + '"/></clipPath>' +
+    '<clipPath id="cpBot"><rect x="0" y="' + y(0) + '" width="' + W + '" height="' + H + '"/></clipPath></defs>' + grid +
+    '<path d="' + area + '" fill="#3ddc9733" clip-path="url(#cpTop)"/><path d="' + area + '" fill="#e5636a33" clip-path="url(#cpBot)"/>' +
+    '<path d="' + line + '" fill="none" stroke="#3ddc97" stroke-width="2" clip-path="url(#cpTop)"/><path d="' + line + '" fill="none" stroke="#e5636a" stroke-width="2" clip-path="url(#cpBot)"/>' +
+    '<text x="' + (P + 6) + '" y="14" style="fill:#3ddc97">' + esc(team(m.teams[0].name).tag) + ' ahead</text><text x="' + (P + 6) + '" y="' + (H - 14) + '" style="fill:#e5636a">' + esc(team(m.teams[1].name).tag) + " ahead</text>" +
+    "</svg></div>";
+}
+
+function buildHtml(p) {
+  return '<div class="items">' + p.build.map(function (b) {
+    var it = ASSETS.items[b[0]] || { name: "Item " + b[0], img: "", slot: "" };
+    var tip = it.name + " · bought " + clock(b[1]) + (b[2] ? " · sold " + clock(b[2]) : "");
+    return '<div class="it ' + esc(it.slot) + (b[2] ? " sold" : "") + '" title="' + esc(tip) + '"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '"><span>' + clock(b[1]) + "</span></div>";
+  }).join("") + '</div><div class="legend">Purchase order · faded = sold later · hover for item name</div>';
+}
+
+function boardHtml(tm, side) {
+  var rows = tm.players.map(function (p, i) {
+    var h = ASSETS.heroes[p.hero] || { name: "Hero " + p.hero, img: "" };
+    var id = "b" + side + i;
+    return '<tr><td><div class="pname">' + (p.cc ? flag(p.cc) : "") + esc(p.name) + '</div></td>' +
+      '<td><img class="hico" src="' + esc(h.img) + '" title="' + esc(h.name) + '" alt="' + esc(h.name) + '"></td>' +
+      '<td class="kda"><span class="w">' + p.k + '</span> / <span class="l">' + p.d + "</span> / " + p.a + "</td>" +
+      '<td class="num">' + kfmt(p.souls) + '</td><td class="num">' + kfmt(p.pdmg) + '</td><td class="num">' + p.lh + "</td>" +
+      '<td><button class="bbtn" data-build="' + id + '">Build</button></td></tr>' +
+      '<tr class="buildrow" id="' + id + '" hidden><td colspan="7">' + buildHtml(p) + "</td></tr>";
+  }).join("");
+  return '<div class="board"><table><tr><th class="' + (tm.won ? "w" : "l") + '">' + esc(tm.name) + (tm.won ? " · win" : "") +
+    '</th><th></th><th>K / D / A</th><th class="num">Souls</th><th class="num">Dmg</th><th class="num">LH</th><th></th></tr>' + rows + "</table></div>";
+}
+
+function mapHtml(m) {
+  var A = m.teams[0], B = m.teams[1];
+  return '<div class="summary"><div><span class="' + (A.won ? "w" : "l") + '">' + A.kills + " kills</span> · " + kfmt(A.souls) + " souls</div>" +
+    '<div class="c">⏱ ' + clock(m.duration) + '</div><div class="r">' + kfmt(B.souls) + ' souls · <span class="' + (B.won ? "w" : "l") + '">' + B.kills + " kills</span></div></div>" +
+    leadChart(m) + '<div class="boards">' + boardHtml(A, 0) + boardHtml(B, 1) + "</div>";
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-build]");
+  if (b) { var row = document.getElementById(b.dataset.build); row.hidden = !row.hidden; b.classList.toggle("on", !row.hidden); return; }
+  var mb = e.target.closest && e.target.closest("[data-map]");
+  if (mb) {
+    var parts = location.hash.split("/");
+    location.hash = "#/series/" + parts[2] + "/" + parts[3] + "/" + mb.dataset.map;
+  }
+});
+
 function render() {
   var parts = location.hash.replace(/^#\/?/, "").split("/");
   var html, nav = "home";
   if (parts[0] === "events") { html = viewEvents(); nav = "events"; }
   else if (parts[0] === "event") { html = viewEvent(parts[1]); nav = "events"; }
+  else if (parts[0] === "series") { html = viewSeries(parts[1], parts[2], parts[3]); nav = "events"; }
   else if (parts[0] === "teams") { html = viewTeams(); nav = "teams"; }
   else if (parts[0] === "team") { html = viewTeam(decodeURIComponent(parts.slice(1).join("/"))); nav = "teams"; }
   else html = viewHome();
