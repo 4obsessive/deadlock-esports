@@ -194,6 +194,9 @@
   .board table td, .board table th { padding: 7px 8px; }
   .board th:first-child, .board td:first-child { padding-left: 14px; }
   .board .hico { width: 28px; height: 28px; border-radius: 2px; object-fit: cover; display: block; }
+  .board .hicos { display: flex; gap: 3px; }
+  .board td.num.w { color: var(--accent, #3ddc97); } .board td.num.l { color: #e5636a; }
+  .allnote { margin: 4px 0 10px; }
   .board .pname { display: flex; align-items: center; gap: 7px; font: 700 14px var(--body); white-space: nowrap; }
   .board .kda { font: 700 14px var(--cond); letter-spacing: .04em; white-space: nowrap; }
   .bbtn { background: none; border: 1px solid var(--line-2); color: var(--muted); font: 700 11px var(--cond); letter-spacing: .1em; padding: 2px 7px; cursor: pointer; border-radius: 2px; }
@@ -440,16 +443,18 @@ function viewSeries(evId, idx, mapNo) {
   var s = t && t.series[+idx];
   if (!s) return '<div class="empty">Series not found.</div>';
   var maps = s.maps || [];
-  var cur = Math.min(+(mapNo || 1), maps.length) - 1;
+  var withStats = maps.filter(function (m) { return m.stats; });
+  var all = withStats.length > 1 && (!mapNo || mapNo === "all");
+  var cur = all ? -1 : Math.min(+(mapNo || 1), maps.length) - 1;
   var head = '<a class="back" href="#/event/' + t.id + '">← ' + esc(t.name) + '</a><div class="box">' +
     '<div class="sr-head"><div class="sr-score ' + (s.sa > s.sb ? "w" : "l") + '">' + s.sa + '</div>' +
     '<div class="sr-team">' + badge(s.a) + tlink(s.a) + '</div>' +
     '<div class="sr-mid"><b>' + esc(s.stage) + "</b>" + esc(shortName(t.name)) + "<br>" + dateRange(t, true) + "</div>" +
     '<div class="sr-team r">' + tlink(s.b) + badge(s.b) + '</div><div class="sr-score ' + (s.sb > s.sa ? "w" : "l") + '">' + s.sb + "</div></div>" +
-    '<div class="maptabs">' + maps.map(function (m, i) {
+    '<div class="maptabs">' + (withStats.length > 1 ? '<button data-map="all" class="' + (all ? "on" : "") + '">All matches</button>' : "") + maps.map(function (m, i) {
       return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.stats ? "" : " <small>no stats</small>") + "</button>";
     }).join("") + '<span class="mid" id="mapid"></span></div><div id="mapview"><div class="empty">Loading map…</div></div></div>';
-  setTimeout(function () { loadMap(t, s, maps[cur]); }, 0);
+  setTimeout(function () { if (all) loadAll(s, withStats); else loadMap(t, s, maps[cur]); }, 0);
   return '<div class="wrap">' + head + '<div class="src">Match data: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> · series: <a href="' +
     esc(s.url) + '" target="_blank" rel="noopener">edl.gg</a></div></div>';
 }
@@ -463,6 +468,55 @@ function loadMap(t, s, map) {
     ASSETS = r[0]; MATCHES[map.id] = r[1];
     if (document.getElementById("mapview") === box) box.innerHTML = mapHtml(r[1]);
   }).catch(function (e) { box.innerHTML = '<div class="empty">Could not load map: ' + esc(e.message) + "</div>"; });
+}
+
+// Every map of the series together: totals per player and one hero icon per map, as edl.gg shows it.
+function loadAll(s, maps) {
+  var box = document.getElementById("mapview");
+  if (!box) return;
+  document.getElementById("mapid").textContent = maps.length + " maps";
+  Promise.all([ASSETS || getJSON("assets.json")].concat(maps.map(function (m) { return MATCHES[m.id] || getJSON("matches/" + m.id + ".json"); }))).then(function (r) {
+    ASSETS = r[0];
+    var ms = r.slice(1);
+    ms.forEach(function (m) { MATCHES[m.id] = m; });
+    if (document.getElementById("mapview") === box) box.innerHTML = allHtml(s, ms);
+  }).catch(function (e) { box.innerHTML = '<div class="empty">Could not load maps: ' + esc(e.message) + "</div>"; });
+}
+
+function allHtml(s, ms) {
+  var sides = [s.a, s.b].map(function (name) {
+    var by = {}, order = [], kills = 0, wins = 0;
+    ms.forEach(function (m) {
+      var tm = m.teams.filter(function (x) { return x.name === name; })[0];
+      if (!tm) return;
+      kills += tm.kills; if (tm.won) wins++;
+      tm.players.forEach(function (p) {
+        var key = p.name.toLowerCase();
+        if (!by[key]) { by[key] = { name: p.name, cc: p.cc, heroes: [], k: 0, d: 0, a: 0, souls: 0, pdmg: 0, n: 0 }; order.push(key); }
+        var o = by[key];
+        o.heroes.push(p.hero); o.k += p.k; o.d += p.d; o.a += p.a; o.souls += p.souls; o.pdmg += p.pdmg; o.n++;
+        if (!o.cc && p.cc) o.cc = p.cc;
+      });
+    });
+    var players = order.map(function (k) { return by[k]; });
+    players.sort(function (x, y) { return (y.k - y.d) - (x.k - x.d) || y.k - x.k; });
+    return { name: name, kills: kills, wins: wins, players: players };
+  });
+  function board(tm) {
+    var won = tm.wins * 2 > ms.length;
+    var rows = tm.players.map(function (p) {
+      var pm = p.k - p.d;
+      return '<tr><td><div class="pname">' + (p.cc ? flag(p.cc) : "") + esc(p.name) + "</div></td><td><div class=\"hicos\">" +
+        p.heroes.map(function (id) { var h = ASSETS.heroes[id] || { name: "Hero " + id, img: "" }; return '<img class="hico" src="' + esc(h.img) + '" title="' + esc(h.name) + '" alt="' + esc(h.name) + '">'; }).join("") +
+        '</div></td><td class="num ' + (pm > 0 ? "w" : pm < 0 ? "l" : "") + '">' + (pm > 0 ? "+" : "") + pm + "</td>" +
+        '<td class="kda"><span class="w">' + p.k + '</span> / <span class="l">' + p.d + "</span> / " + p.a + "</td>" +
+        '<td class="num">' + (p.k / Math.max(1, p.d)).toFixed(2) + '</td><td class="num">' + kfmt(p.souls) + '</td><td class="num">' + kfmt(p.pdmg) + "</td></tr>";
+    }).join("");
+    return '<div class="board"><table><tr><th class="' + (won ? "w" : "l") + '">' + esc(tm.name) + " · " + tm.kills + ' kills</th><th></th><th class="num">+/-</th><th>K / D / A</th><th class="num">K/D</th>' +
+      '<th class="num">Souls</th><th class="num">Dmg</th></tr>' + rows + "</table></div>";
+  }
+  return '<div class="legend allnote">Totals over ' + ms.length + " maps · one hero icon per map</div>" +
+    '<div class="boards">' + board(sides[0]) + board(sides[1]) + "</div>";
 }
 
 function leadChart(m) {
