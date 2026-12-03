@@ -4,7 +4,7 @@
   "note": "Prototype snapshot copied once from edl.gg. Not live data.",
   "teams": {
     "Leviathan":     {"tag": "LEV",   "logo": "https://media.edl.gg/gallery/team/c8c209f5-3dfe-40bf-bbe8-473e99620297/image.webp?v=1788379629446", "players": ["KZ:ABL", "BG:Dimov", "RU:overseas", "RU:empty dreams", "RU:sanya_sniper", "RU:together"]},
-    "Buff Enjoyers": {"tag": "BUFF",  "logo": "https://media.edl.gg/teams/buff_enjoyers_8u32l8u.png", "players": ["RU:obikym", "GB:_SCTlystic", "DE:vraic", "NL:cosmetical", "GB:Zerggy", "SE:Hoot"]},
+    "Buff Enjoyers": {"tag": "BUFF",  "logo": "https://media.edl.gg/teams/buff_enjoyers_8u32l8u.png", "players": ["RU:obikym", "GB-SCT:lystic", "DE:vraic", "NL:cosmetical", "GB:Zerggy", "SE:Hoot"]},
     "Kastalia":      {"tag": "KSTL",  "logo": "https://media.edl.gg/gallery/team/e8f25a47-9b19-4c0c-bac1-05bf7e5c899f/image.webp?v=1790194408768", "players": ["BY:oses", "SE:kapten", "RU:Reyache", "RU:balaclava", "RU:Tas", "RU:zxcbobi"]},
     "mischief":      {"tag": "MSCF",  "logo": "https://media.edl.gg/gallery/team/a80bea69-8de6-4bb9-aa00-b6f0b42ce780/image.webp?v=1793215573022", "players": ["RU:SURGERY", "UA:apacycle", "UA:freemok", "BY:SunnyDrive", "RU:Dorian", "RU:Werkom"]},
     "Aquamarine":    {"tag": "AQUA",  "logo": null, "players": ["UA:sai", "RU:Mayonese", "BY:Inders", "RU:Ayrien", "UA:w3aky", "RU:qult", "RU:sika", "RU:kENYF"]},

@@ -4,149 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadlock Esports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f0d0a;
-    --panel: #1a1712;
-    --panel-2: #221e17;
-    --line: #342e24;
-    --text: #ebe2cf;
-    --muted: #9d927c;
-    --gold: #e0a64b;
-    --gold-dim: #7a5a28;
-    --teal: #58b8a6;
-    --red: #d0644f;
-    --display: "Palatino Linotype", Palatino, Georgia, serif;
-    --body: "Segoe UI", system-ui, sans-serif;
+    --bg: #0a0c0b;
+    --panel: #111413;
+    --panel-2: #161a19;
+    --line: #232a27;
+    --line-2: #2d3632;
+    --text: #e4ebe8;
+    --muted: #76837e;
+    --accent: #3ddc97;
+    --accent-dim: #1d5c43;
+    --lose: #e5636a;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Barlow", "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   a { color: inherit; text-decoration: none; }
-  a:hover { color: var(--gold); }
   body {
-    background: radial-gradient(1200px 600px at 80% -10%, #2a2115 0%, transparent 60%), var(--bg);
-    color: var(--text); font: 15px/1.45 var(--body);
+    background: var(--bg); color: var(--text); font: 500 14px/1.4 var(--body);
     -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+
+  /* ---------- header ---------- */
   header {
-    display: flex; align-items: center; gap: 28px; padding: 18px 32px;
-    border-bottom: 1px solid var(--line); background: rgba(15, 13, 10, .85);
+    display: flex; align-items: center; gap: 26px; padding: 0 28px; height: 58px;
+    border-bottom: 1px solid var(--line); background: #0c0f0e;
   }
-  .brand { font: 600 22px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; }
-  .brand b { color: var(--gold); font-weight: 600; }
-  nav { display: flex; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 20px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand b { color: var(--accent); font-weight: 700; }
+  nav { display: flex; height: 100%; }
   nav a {
-    color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 3px;
-    font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px;
+    display: flex; align-items: center; padding: 0 16px; height: 100%;
+    font: 600 16px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 2px solid transparent;
   }
-  nav a:hover { color: var(--text); background: var(--panel); }
-  nav a.on { color: var(--bg); background: var(--gold); }
-  .snap { margin-left: auto; color: var(--muted); font-size: 12px; }
-  main { overflow-y: auto; padding: 28px 32px 48px; }
+  nav a:hover { color: var(--text); }
+  nav a.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .credit { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font: 600 13px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
+  .credit a { color: var(--accent); border: 1px solid var(--accent-dim); padding: 3px 8px; border-radius: 2px; }
+  .credit a:hover { background: var(--accent-dim); color: #fff; }
+
+  main { overflow-y: auto; padding: 22px 28px 48px; }
   main::-webkit-scrollbar { width: 10px; }
-  main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+  main::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 5px; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
 
-  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; }
-  h2 { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; }
-  section + section { margin-top: 34px; }
-  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px;
-    color: inherit; text-decoration: none; display: block; transition: border-color .15s, transform .15s;
+  h2 {
+    font: 700 17px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--text);
+    margin: 0 0 12px; display: flex; align-items: center; gap: 10px;
   }
-  a.card:hover { border-color: var(--gold-dim); transform: translateY(-1px); }
-  .ev-top { display: flex; gap: 14px; align-items: center; }
-  .ev-logo { width: 52px; height: 52px; border-radius: 3px; object-fit: cover; background: var(--panel-2); flex: none; }
-  .ev-name { font: 600 18px/1.2 var(--display); }
-  .meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
-  .pill {
-    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 2px; border: 1px solid var(--line); color: var(--muted);
-  }
-  .pill.up { color: var(--teal); border-color: #2c5a52; }
-  .pill.live { color: #fff; background: var(--red); border-color: var(--red); }
-  .pill.done { color: var(--muted); }
-  .prize { color: var(--gold); font-weight: 700; }
-  .ev-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
-  .champ { display: flex; align-items: center; gap: 8px; }
+  h2::before { content: ""; width: 4px; height: 16px; background: var(--accent); }
+  section + section { margin-top: 30px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; }
+  .muted { color: var(--muted); }
+  .accent { color: var(--accent); }
+  .up { font-family: var(--cond); text-transform: uppercase; letter-spacing: .06em; }
 
-  .logo { width: 26px; height: 26px; border-radius: 3px; object-fit: contain; background: var(--panel-2); flex: none; }
+  .logo { width: 22px; height: 22px; object-fit: contain; flex: none; }
   .tag {
-    width: 26px; height: 26px; border-radius: 3px; flex: none; display: grid; place-items: center;
-    background: var(--panel-2); border: 1px solid var(--line); font-size: 8px; font-weight: 800; color: var(--muted);
+    width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 2px;
+    background: var(--panel-2); border: 1px solid var(--line-2); font: 700 8px var(--cond); color: var(--muted);
   }
+  .flag { width: 16px; height: 11px; object-fit: cover; border-radius: 1px; flex: none; }
 
-  .match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 14px; }
-  .match + .match { border-top: 1px solid var(--line); }
-  .side { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .side.r { flex-direction: row-reverse; text-align: right; }
-  .side span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .side.win span { font-weight: 700; }
-  .side.lose span { color: var(--muted); }
-  .score { font: 700 18px/1 var(--display); min-width: 64px; text-align: center; }
-  .score .w { color: var(--gold); }
-  .score .vs { color: var(--muted); font-size: 13px; letter-spacing: .1em; }
-  .stage { font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; padding: 10px 14px 0; }
-  .list { padding: 0; }
+  /* ---------- event cards ---------- */
+  .ev { display: block; padding: 14px; transition: border-color .15s; }
+  .ev:hover { border-color: var(--accent-dim); }
+  .ev-top { display: flex; align-items: center; gap: 12px; }
+  .ev-logo { width: 46px; height: 46px; object-fit: contain; flex: none; }
+  .ev-name { font: 700 19px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .03em; }
+  .ev-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; color: var(--muted); font: 600 13px var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+  .ev-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .champ { display: flex; align-items: center; gap: 8px; font: 700 15px var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+  .prize { color: var(--accent); font: 700 16px var(--cond); }
+  .status { font: 700 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; border: 1px solid var(--line-2); color: var(--muted); }
+  .status.upcoming { color: var(--accent); border-color: var(--accent-dim); }
+  .status.live { color: #fff; background: var(--lose); border-color: var(--lose); }
 
-  .hero {
-    display: flex; gap: 22px; align-items: center; padding: 22px; margin-bottom: 26px;
-    background: linear-gradient(90deg, #241d12, var(--panel)); border: 1px solid var(--line); border-radius: 4px;
-  }
-  .hero img { width: 84px; height: 84px; border-radius: 4px; object-fit: cover; }
-  .hero h1 { font-size: 30px; }
-  .back { color: var(--muted); text-decoration: none; font-size: 13px; display: inline-block; margin-bottom: 14px; }
+  /* ---------- event hero ---------- */
+  .hero { padding: 20px 22px 0; border-bottom: 1px solid var(--accent); margin-bottom: 20px; }
+  .hero-title { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 0 22px; }
+  .hero-title img { height: 46px; max-width: 90px; object-fit: contain; }
+  .hero-title h1 { margin: 0; font: 700 34px/1 var(--cond); text-transform: uppercase; letter-spacing: .03em; }
+  .hero-info { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 14px; }
+  .kv { display: flex; gap: 24px; }
+  .kv div span { display: block; font: 700 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
+  .kv div b { display: block; font: 700 14px var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .kv.right { text-align: right; }
+  .back { display: inline-block; margin-bottom: 12px; color: var(--muted); font: 600 13px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
   .back:hover { color: var(--text); }
-  .cols { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+
+  /* ---------- team cards (placements) ---------- */
+  .team-card .tc-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .team-card .tc-name { font: 700 15px var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+  .team-card .tc-right { margin-left: auto; display: flex; gap: 8px; font: 700 15px var(--cond); }
+  .team-card.first { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-dim) inset; }
+  .roster { display: grid; grid-template-columns: 1fr 1fr; }
+  .roster.three { grid-template-columns: 1fr 1fr 1fr; }
+  .roster div {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; font: 600 14px var(--body);
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0;
+  }
+  .roster div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .roster.two div:nth-child(2n), .roster.three div:nth-child(3n) { border-right: 0; }
+
+  /* ---------- match list ---------- */
+  .cols { display: grid; gap: 22px; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+  .mlist { border-color: var(--accent-dim); }
+  .m { display: grid; grid-template-columns: 1fr 54px 1fr 86px; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .m:last-child { border-bottom: 0; }
+  .m .t { display: flex; align-items: center; gap: 7px; font: 700 14px var(--cond); letter-spacing: .05em; min-width: 0; }
+  .m .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m .t.r { flex-direction: row-reverse; }
+  .m .sc { text-align: center; font: 700 16px var(--cond); letter-spacing: .1em; }
+  .w { color: var(--accent); } .l { color: var(--lose); } .d { color: var(--muted); }
+  .m .st { text-align: right; color: var(--muted); font: 600 11px var(--cond); letter-spacing: .1em; text-transform: uppercase; }
+
+  /* ---------- bracket ---------- */
+  .bracket { display: flex; gap: 34px; align-items: center; padding: 46px 18px 18px; overflow-x: auto; }
+  .round { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 18px; min-width: 150px; }
+  .round h3 { margin: 0; text-align: center; font: 700 14px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .round > h3:first-child { position: absolute; left: 0; right: 0; top: -30px; }
+  .pair { position: relative; display: flex; flex-direction: column; gap: 22px; }
+  .pair.joined::after {
+    content: ""; position: absolute; right: -18px; top: 25%; bottom: 25%; width: 18px;
+    border: 1px solid var(--line-2); border-left: 0;
+  }
+  .bm { position: relative; background: var(--panel-2); border: 1px solid var(--line-2); }
+  .round.feed > .bm:first-of-type::before { content: ""; position: absolute; left: -17px; top: 50%; width: 16px; border-top: 1px solid var(--line-2); }
+  .bm .row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font: 700 14px var(--cond); letter-spacing: .05em; }
+  .bm .row + .row { border-top: 1px solid var(--line); }
+  .bm .row b { margin-left: auto; font-size: 16px; }
 
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  td { padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  th { text-align: left; font: 700 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--line); font: 600 14px var(--body); }
   tr:last-child td { border-bottom: 0; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .place { font: 700 16px var(--display); color: var(--muted); width: 40px; }
-  .place.p1 { color: var(--gold); } .place.p2 { color: #c9c4b8; } .place.p3 { color: #b07a4d; }
-  .team-cell { display: flex; align-items: center; gap: 10px; }
-  .team-cell a { color: inherit; text-decoration: none; }
-  .team-cell a:hover { color: var(--gold); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tcell { display: flex; align-items: center; gap: 9px; font: 700 15px var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+  .tcell a:hover, .m .t a:hover, .bm a:hover, .tc-name a:hover, td a:hover { color: var(--accent); }
 
-  .bracket { display: flex; gap: 28px; align-items: center; padding: 16px; overflow-x: auto; }
-  .round { display: flex; flex-direction: column; gap: 14px; justify-content: space-around; min-width: 240px; }
-  .round h3 { font: 700 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .bm { background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; }
-  .bm .row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; }
-  .bm .row + .row { border-top: 1px solid var(--line); }
-  .bm .row b { margin-left: auto; font-family: var(--display); }
-  .bm .row.win b { color: var(--gold); }
-  .bm .row.lose { color: var(--muted); }
-
-  .roster { display: flex; flex-wrap: wrap; gap: 6px; }
-  .player { background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 4px 9px; font-size: 13px; }
-  .player i { font-style: normal; color: var(--muted); font-size: 11px; margin-right: 6px; }
-  .empty { color: var(--muted); padding: 14px; font-size: 14px; }
-  .filters { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
   .filters button {
-    background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 3px;
-    padding: 6px 12px; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line-2); border-radius: 2px;
+    padding: 6px 14px; font: 700 13px var(--cond); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
   }
-  .filters button.on { color: var(--text); border-color: var(--gold-dim); background: var(--panel-2); }
-  .src { margin-top: 40px; color: var(--muted); font-size: 12px; }
-  .src a { color: var(--muted); }
+  .filters button.on { color: var(--accent); border-color: var(--accent-dim); }
+  .empty { color: var(--muted); padding: 14px; }
+  .src { margin-top: 30px; color: var(--muted); font: 600 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; }
+  .src a { color: var(--accent); }
+  .team-hero { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-bottom: 1px solid var(--accent); margin-bottom: 20px; }
+  .team-hero img { width: 64px; height: 64px; object-fit: contain; }
+  .team-hero h1 { margin: 0; font: 700 34px/1 var(--cond); text-transform: uppercase; letter-spacing: .03em; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand">Deadlock <b>Esports</b></div>
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#3ddc97" stroke-width="2.2" aria-hidden="true">
+        <path d="M16 2 28 9v14L16 30 4 23V9z"/><path d="M11 12h10l-5 9z" fill="#3ddc97" stroke="none"/>
+      </svg>
+      Deadlock <b>Esports</b>
+    </a>
     <nav>
       <a href="#/" data-nav="home">Home</a>
       <a href="#/events" data-nav="events">Events</a>
       <a href="#/teams" data-nav="teams">Teams</a>
     </nav>
-    <div class="snap" id="snap"></div>
+    <div class="credit"><span id="snap"></span><a href="https://edl.gg" target="_blank" rel="noopener">Data by EDL ↗</a></div>
   </header>
   <main id="view"><div class="empty">Loading…</div></main>
 </div>
@@ -154,7 +189,7 @@
 <script>
 "use strict";
 var DATA = null;
-var REGION_FILTER = "ALL";
+var REGION = "ALL";
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -162,84 +197,81 @@ function esc(s) {
   });
 }
 function money(n) { return n == null ? "" : "$" + Number(n).toLocaleString("en-US"); }
-function fmtDate(iso) {
+function fmtDate(iso, year) {
   var d = new Date(iso + "T12:00:00Z");
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return d.toLocaleDateString("en-GB", year ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
 }
-function dateRange(t) { return t.start === t.end ? fmtDate(t.start) : fmtDate(t.start) + " – " + fmtDate(t.end); }
-function slug(name) { return encodeURIComponent(name); }
-function team(name) { return DATA.teams[name] || { tag: name === "TBD" ? "TBD" : name.slice(0, 4).toUpperCase(), logo: null, players: [] }; }
-function badge(name) {
-  var t = team(name);
-  return t.logo ? '<img class="logo" src="' + esc(t.logo) + '" alt="">' : '<div class="tag">' + esc(t.tag) + "</div>";
+function dateRange(t, year) { return t.start === t.end ? fmtDate(t.start, year) : fmtDate(t.start) + " – " + fmtDate(t.end, year); }
+function ord(n) { return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"); }
+function slug(n) { return encodeURIComponent(n); }
+function team(n) { return DATA.teams[n] || { tag: n === "TBD" ? "TBD" : n.slice(0, 4).toUpperCase(), logo: null, players: [] }; }
+function badge(n) {
+  var t = team(n);
+  return t.logo ? '<img class="logo" src="' + esc(t.logo) + '" alt="">' : '<div class="tag">' + esc(t.tag.slice(0, 4)) + "</div>";
 }
-function teamLink(name) {
-  return DATA.teams[name] ? '<a href="#/team/' + slug(name) + '">' + esc(name) + "</a>" : esc(name);
-}
-function statusPill(s) {
-  var map = { upcoming: ["up", "Upcoming"], live: ["live", "Live"], completed: ["done", "Completed"] };
-  var m = map[s] || ["", s];
-  return '<span class="pill ' + m[0] + '">' + m[1] + "</span>";
-}
+function tlink(n, text) { return DATA.teams[n] ? '<a href="#/team/' + slug(n) + '">' + esc(text || n) + "</a>" : esc(text || n); }
+function flag(cc) { return '<img class="flag" src="https://flagcdn.com/w40/' + esc(cc.toLowerCase()) + '.png" alt="' + esc(cc) + '">'; }
+function player(p) { var i = p.indexOf(":"); return { cc: p.slice(0, i), name: p.slice(i + 1) }; }
 function winner(t) { var p = (t.placements || []).filter(function (x) { return x.place === 1; })[0]; return p && p.team; }
+function status(s) { return '<span class="status ' + s + '">' + esc(s) + "</span>"; }
+function shortName(n) { return n.replace("Deadlock Night Shift", "DLNS"); }
 
 function eventCard(t) {
-  var champ = winner(t);
-  var foot = champ
-    ? '<div class="champ">' + badge(champ) + "<span>" + esc(champ) + "</span></div>"
-    : '<span style="color:var(--muted)">' + (t.teams.length ? t.teams.length + " teams" : "Teams TBA") + "</span>";
-  return '<a class="card" href="#/event/' + t.id + '">' +
-    '<div class="ev-top"><img class="ev-logo" src="' + esc(t.logo) + '" alt="">' +
-    '<div><div class="ev-name">' + esc(t.name) + "</div>" +
-    '<div class="meta"><span>' + dateRange(t) + "</span><span>" + esc(t.region) + "</span><span>" + esc(t.organizer) + "</span></div></div></div>" +
-    '<div class="ev-foot">' + foot + '<span>' + statusPill(t.status) + ' &nbsp;<span class="prize">' + money(t.prize) + "</span></span></div></a>";
+  var c = winner(t);
+  var left = c
+    ? '<div class="champ">' + badge(c) + "<span>" + esc(c) + "</span></div>"
+    : '<span class="muted up">' + (t.teams.length ? t.teams.length + " teams" : "Teams TBA") + "</span>";
+  return '<a class="box ev" href="#/event/' + t.id + '"><div class="ev-top"><img class="ev-logo" src="' + esc(t.logo) + '" alt="">' +
+    '<div><div class="ev-name">' + esc(t.name) + '</div><div class="ev-meta"><span>' + dateRange(t) + "</span><span>" + esc(t.region) +
+    "</span><span>" + esc(t.organizer) + "</span></div></div></div>" +
+    '<div class="ev-foot">' + left + "<span>" + status(t.status) + ' &nbsp;<span class="prize">' + money(t.prize) + "</span></span></div></a>";
 }
 
-function matchRow(m) {
-  var done = m.sa != null && m.sb != null;
-  var aw = done && m.sa > m.sb, bw = done && m.sb > m.sa;
-  var score = done
-    ? '<span class="' + (aw ? "w" : "") + '">' + m.sa + '</span> : <span class="' + (bw ? "w" : "") + '">' + m.sb + "</span>"
-    : '<span class="vs">VS</span>';
-  return '<div class="match">' +
-    '<div class="side ' + (aw ? "win" : bw ? "lose" : "") + '">' + badge(m.a) + "<span>" + teamLink(m.a) + "</span></div>" +
-    '<div class="score">' + score + "</div>" +
-    '<div class="side r ' + (bw ? "win" : aw ? "lose" : "") + '">' + badge(m.b) + "<span>" + teamLink(m.b) + "</span></div></div>";
+function matchRow(m, stage) {
+  var done = m.sa != null;
+  var ca = !done ? "" : m.sa > m.sb ? "w" : m.sa < m.sb ? "l" : "d";
+  var cb = !done ? "" : m.sb > m.sa ? "w" : m.sb < m.sa ? "l" : "d";
+  return '<div class="m"><div class="t">' + badge(m.a) + "<span>" + tlink(m.a, team(m.a).tag) + "</span></div>" +
+    '<div class="sc">' + (done ? '<span class="' + ca + '">' + m.sa + '</span> – <span class="' + cb + '">' + m.sb + "</span>" : '<span class="muted">VS</span>') + "</div>" +
+    '<div class="t r">' + badge(m.b) + "<span>" + tlink(m.b, team(m.b).tag) + "</span></div>" +
+    '<div class="st">' + esc(stage || m.stage) + "</div></div>";
 }
 
-function allResults() {
-  var out = [];
-  DATA.tournaments.forEach(function (t) {
-    t.series.forEach(function (s) { if (s.sa != null) out.push({ t: t, s: s }); });
-  });
-  return out;
+function rosterGrid(players) {
+  if (!players.length) return '<div class="empty">Roster TBA</div>';
+  var cols = players.length > 6 ? "three" : "two";
+  return '<div class="roster ' + cols + '">' + players.map(function (p) {
+    var x = player(p); return "<div>" + flag(x.cc) + "<span>" + esc(x.name) + "</span></div>";
+  }).join("") + "</div>";
+}
+
+function teamCard(n, place, prize) {
+  var right = (prize != null ? '<span class="accent">' + money(prize) + "</span>" : "") + (place ? "<span>" + ord(place) + "</span>" : "");
+  return '<div class="box team-card' + (place === 1 ? " first" : "") + '"><div class="tc-head">' + badge(n) +
+    '<span class="tc-name">' + tlink(n) + '</span><span class="tc-right">' + right + "</span></div>" + rosterGrid(team(n).players) + "</div>";
 }
 
 /* ---------- views ---------- */
 function viewHome() {
-  var up = DATA.tournaments.filter(function (t) { return t.status !== "completed"; })
-    .sort(function (a, b) { return a.start < b.start ? -1 : 1; });
-  var done = DATA.tournaments.filter(function (t) { return t.status === "completed"; })
-    .sort(function (a, b) { return a.end < b.end ? 1 : -1; });
+  var up = DATA.tournaments.filter(function (t) { return t.status !== "completed"; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  var done = DATA.tournaments.filter(function (t) { return t.status === "completed"; }).sort(function (a, b) { return a.end < b.end ? 1 : -1; });
   var latest = [];
-  done.forEach(function (t) {
-    t.series.slice(0, 3).forEach(function (s) { latest.push('<div class="stage">' + esc(t.name) + " · " + esc(s.stage) + "</div>" + matchRow(s)); });
-  });
-  return '<section><h2>Upcoming</h2><div class="grid">' + up.map(eventCard).join("") + "</div></section>" +
-    '<section><h2>Latest results</h2><div class="card list">' + latest.slice(0, 8).join("") + "</div></section>" +
-    '<section><h2>Recent champions</h2><div class="grid">' + done.map(eventCard).join("") + "</div></section>";
+  done.forEach(function (t) { t.series.slice(0, 3).forEach(function (s) { latest.push(matchRow(s, shortName(t.name) + " · " + s.stage)); }); });
+  return '<div class="wrap"><section><h2>Upcoming</h2><div class="grid">' + up.map(eventCard).join("") + "</div></section>" +
+    '<section class="cols" style="margin-top:30px"><div><h2>Latest results</h2><div class="box mlist">' + latest.slice(0, 8).join("") + "</div></div>" +
+    '<div><h2>Recent events</h2><div class="grid">' + done.map(eventCard).join("") + "</div></div></section></div>";
 }
 
 function viewEvents() {
   var regions = ["ALL"].concat(Array.from(new Set(DATA.tournaments.map(function (t) { return t.region; }))));
-  var list = DATA.tournaments.filter(function (t) { return REGION_FILTER === "ALL" || t.region === REGION_FILTER; });
+  var list = DATA.tournaments.filter(function (t) { return REGION === "ALL" || t.region === REGION; });
   var group = function (title, st) {
     var items = list.filter(function (t) { return st.indexOf(t.status) >= 0; });
     return items.length ? "<section><h2>" + title + '</h2><div class="grid">' + items.map(eventCard).join("") + "</div></section>" : "";
   };
-  return '<div class="filters">' + regions.map(function (r) {
-    return '<button data-region="' + r + '" class="' + (r === REGION_FILTER ? "on" : "") + '">' + (r === "ALL" ? "All regions" : r) + "</button>";
-  }).join("") + "</div>" + group("Live & upcoming", ["live", "upcoming"]) + group("Completed", ["completed"]);
+  return '<div class="wrap"><div class="filters">' + regions.map(function (r) {
+    return '<button data-region="' + r + '" class="' + (r === REGION ? "on" : "") + '">' + (r === "ALL" ? "All regions" : r) + "</button>";
+  }).join("") + "</div>" + group("Live & upcoming", ["live", "upcoming"]) + group("Completed", ["completed"]) + "</div>";
 }
 
 function standings(t) {
@@ -250,103 +282,103 @@ function standings(t) {
     A.mw += s.sa; A.ml += s.sb; B.mw += s.sb; B.ml += s.sa;
     if (s.sa > s.sb) { A.w++; B.l++; } else if (s.sb > s.sa) { B.w++; A.l++; } else { A.d++; B.d++; }
   });
-  var arr = Object.keys(rows).map(function (k) { return rows[k]; });
-  arr.sort(function (x, y) { return (y.w * 3 + y.d) - (x.w * 3 + x.d) || (y.mw - y.ml) - (x.mw - x.ml); });
-  return arr;
+  return Object.keys(rows).map(function (k) { return rows[k]; })
+    .sort(function (x, y) { return (y.w * 3 + y.d) - (x.w * 3 + x.d) || (y.mw - y.ml) - (x.mw - x.ml); });
+}
+
+function bm(s) {
+  var done = s.sa != null;
+  var row = function (n, sc, other) {
+    var c = !done ? "" : sc > other ? "w" : sc < other ? "l" : "d";
+    return '<div class="row">' + badge(n) + "<span>" + tlink(n, team(n).tag) + '</span><b class="' + c + '">' + (done ? sc : "–") + "</b></div>";
+  };
+  return '<div class="bm">' + row(s.a, s.sa, s.sb) + row(s.b, s.sb, s.sa) + "</div>";
 }
 
 function bracketHtml(t) {
-  var playoff = t.series.filter(function (s) { return !/^Group/.test(s.stage); });
-  if (!playoff.length) return "";
-  var order = ["Semifinals", "Challenger", "Third Place Decider", "Finals", "Grand Final"];
-  var rounds = {};
-  playoff.forEach(function (s) { (rounds[s.stage] = rounds[s.stage] || []).push(s); });
-  var keys = Object.keys(rounds).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-  return '<section><h2>Playoffs</h2><div class="card bracket">' + keys.map(function (k) {
-    return '<div class="round"><h3>' + esc(k) + "</h3>" + rounds[k].map(function (s) {
-      var done = s.sa != null, aw = done && s.sa > s.sb, bw = done && s.sb > s.sa;
-      var row = function (n, sc, w, l) {
-        return '<div class="row ' + (w ? "win" : l ? "lose" : "") + '">' + badge(n) + "<span>" + teamLink(n) + "</span><b>" + (sc == null ? "–" : sc) + "</b></div>";
-      };
-      return '<div class="bm">' + row(s.a, s.sa, aw, bw) + row(s.b, s.sb, bw, aw) + "</div>";
-    }).join("") + "</div>";
-  }).join("") + "</div></section>";
+  var po = t.series.filter(function (s) { return !/^Group/.test(s.stage); });
+  if (!po.length) return "";
+  var first = po.filter(function (s) { return /Semifinal|Challenger/.test(s.stage); });
+  var last = po.filter(function (s) { return /^(Finals|Grand Final)$/.test(s.stage); });
+  var third = po.filter(function (s) { return /Third/.test(s.stage); });
+  var cols = "";
+  if (first.length) {
+    cols += '<div class="round"><h3>' + esc(first[0].stage) + '</h3><div class="pair' + (first.length > 1 && last.length ? " joined" : "") + '">' +
+      first.map(bm).join("") + "</div></div>";
+  }
+  if (last.length || third.length) {
+    cols += '<div class="round' + (first.length && last.length ? " feed" : "") + '"><h3>' + esc((last[0] || third[0]).stage) + "</h3>" + last.map(bm).join("") +
+      (third.length && last.length ? '<h3 style="margin-top:14px">Third place</h3>' : "") + third.map(bm).join("") + "</div>";
+  }
+  return '<div class="box bracket">' + cols + "</div>";
 }
 
 function viewEvent(id) {
   var t = DATA.tournaments.filter(function (x) { return x.id === id; })[0];
   if (!t) return '<div class="empty">Event not found.</div>';
-  var hero = '<a class="back" href="#/events">← All events</a>' +
-    '<div class="hero"><img src="' + esc(t.logo) + '" alt=""><div><h1>' + esc(t.name) + "</h1>" +
-    '<div class="meta"><span>' + dateRange(t) + "</span><span>" + esc(t.region) + "</span><span>" + esc(t.organizer) + '</span><span class="prize">' + money(t.prize) + "</span>" +
-    (t.mvp ? "<span>MVP: " + esc(t.mvp) + "</span>" : "") + "</div>" +
-    '<div style="margin-top:10px">' + statusPill(t.status) + "</div></div></div>";
+  var hero = '<a class="back" href="#/events">← All events</a><div class="box hero">' +
+    '<div class="hero-title"><img src="' + esc(t.logo) + '" alt=""><h1>' + esc(t.name) + "</h1></div>" +
+    '<div class="hero-info"><div class="kv"><div><span>Location</span><b>Online · ' + esc(t.region) + "</b></div><div><span>Date</span><b>" + dateRange(t, true) +
+    "</b></div>" + (t.mvp ? "<div><span>MVP</span><b>" + esc(t.mvp) + "</b></div>" : "") + "<div><span>Status</span><b>" + esc(t.status) + "</b></div></div>" +
+    '<div class="kv right"><div><span>Prize pool</span><b>' + money(t.prize) + "</b></div></div></div></div>";
 
-  var placements = t.placements.length
-    ? '<section><h2>Final standings</h2><div class="card list"><table><tr><th>#</th><th>Team</th><th class="num">Prize</th></tr>' +
-      t.placements.map(function (p) {
-        return '<tr><td class="place p' + p.place + '">' + p.place + '</td><td><div class="team-cell">' + badge(p.team) + teamLink(p.team) +
-          '</div></td><td class="num prize">' + money(p.prize) + "</td></tr>";
-      }).join("") + "</table></div></section>"
-    : "";
-
-  var st = standings(t);
-  var group = st.length
-    ? '<section><h2>Group stage</h2><div class="card list"><table><tr><th>Team</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">Maps</th></tr>' +
-      st.map(function (r) {
-        return '<tr><td><div class="team-cell">' + badge(r.team) + teamLink(r.team) + '</div></td><td class="num">' + r.w + '</td><td class="num">' + r.d +
-          '</td><td class="num">' + r.l + '</td><td class="num">' + r.mw + "–" + r.ml + "</td></tr>";
-      }).join("") + "</table></div></section>"
-    : "";
+  var cards = t.placements.length
+    ? t.placements.map(function (p) { return teamCard(p.team, p.place, p.prize); }).join("")
+    : t.teams.map(function (n) { return teamCard(n); }).join("");
+  var teams = cards ? "<section><h2>" + (t.placements.length ? "Standings" : "Teams") + '</h2><div class="grid">' + cards + "</div></section>" : "";
 
   var matches = t.series.length
-    ? '<section><h2>Matches</h2><div class="card list">' + t.series.map(function (s) { return '<div class="stage">' + esc(s.stage) + "</div>" + matchRow(s); }).join("") + "</div></section>"
-    : '<section><h2>Matches</h2><div class="card empty">Schedule not announced yet.</div></section>';
+    ? '<div class="box mlist">' + t.series.map(function (s) { return matchRow(s); }).join("") + "</div>"
+    : '<div class="box empty">Schedule not announced yet.</div>';
 
-  var teams = !t.placements.length && t.teams.length
-    ? '<section><h2>Teams</h2><div class="grid">' + t.teams.map(function (n) {
-        return '<a class="card" href="#/team/' + slug(n) + '"><div class="team-cell">' + badge(n) + "<b>" + esc(n) + "</b></div></a>";
-      }).join("") + "</div></section>"
+  var st = standings(t);
+  var groupTable = st.length
+    ? '<h2 style="margin-top:22px">Group stage</h2><div class="box"><table><tr><th>Team</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">Maps</th></tr>' +
+      st.map(function (r) {
+        return '<tr><td><div class="tcell">' + badge(r.team) + tlink(r.team) + '</div></td><td class="num w">' + r.w + '</td><td class="num">' + r.d +
+          '</td><td class="num l">' + r.l + '</td><td class="num">' + r.mw + "–" + r.ml + "</td></tr>";
+      }).join("") + "</table></div>"
     : "";
 
-  return hero + bracketHtml(t) + '<div class="cols"><div>' + placements + teams + group + "</div><div>" + matches + "</div></div>" +
-    '<div class="src">Source: <a href="' + esc(t.url) + '">' + esc(t.url) + "</a></div>";
+  var br = bracketHtml(t);
+  return '<div class="wrap">' + hero + teams +
+    '<section class="cols"><div><h2>Matches</h2>' + matches + "</div><div>" + (br ? "<h2>Playoffs</h2>" + br : "") + groupTable + "</div></section>" +
+    '<div class="src">Source: <a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.url.replace("https://", "")) + "</a> · snapshot " + esc(DATA.snapshot) + "</div></div>";
 }
 
 function viewTeams() {
   var names = Object.keys(DATA.teams).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
-  return '<section><h2>Teams</h2><div class="grid">' + names.map(function (n) {
+  return '<div class="wrap"><section><h2>Teams</h2><div class="grid">' + names.map(function (n) {
     var titles = DATA.tournaments.filter(function (t) { return winner(t) === n; }).length;
-    return '<a class="card" href="#/team/' + slug(n) + '"><div class="team-cell">' + badge(n) + "<b>" + esc(n) + "</b>" +
-      (titles ? '<span class="pill" style="margin-left:auto;color:var(--gold)">' + titles + (titles > 1 ? " titles" : " title") + "</span>" : "") +
-      '</div><div class="meta">' + (team(n).players.length ? team(n).players.length + " players" : "Roster TBA") + "</div></a>";
-  }).join("") + "</div></section>";
+    var earned = DATA.tournaments.reduce(function (sum, t) {
+      var p = t.placements.filter(function (x) { return x.team === n; })[0]; return sum + (p && p.prize ? p.prize : 0);
+    }, 0);
+    return '<a class="box team-card" href="#/team/' + slug(n) + '"><div class="tc-head">' + badge(n) + '<span class="tc-name">' + esc(n) +
+      '</span><span class="tc-right">' + (earned ? '<span class="accent">' + money(earned) + "</span>" : "") +
+      (titles ? "<span>" + titles + (titles > 1 ? " titles" : " title") + "</span>" : "") + "</span></div>" + rosterGrid(team(n).players) + "</a>";
+  }).join("") + "</div></section></div>";
 }
 
 function viewTeam(name) {
   var t = DATA.teams[name];
   if (!t) return '<div class="empty">Team not found.</div>';
-  var roster = t.players.length
-    ? '<div class="roster">' + t.players.map(function (p) { var parts = p.split(":"); return '<span class="player"><i>' + esc(parts[0]) + "</i>" + esc(parts.slice(1).join(":")) + "</span>"; }).join("") + "</div>"
-    : '<div class="empty">Roster not available.</div>';
   var placings = DATA.tournaments.map(function (ev) {
     var p = ev.placements.filter(function (x) { return x.team === name; })[0];
-    return p ? '<tr><td class="place p' + p.place + '">' + p.place + '</td><td><a style="color:inherit" href="#/event/' + ev.id + '">' + esc(ev.name) + '</a></td><td class="num prize">' + money(p.prize) + "</td></tr>" : "";
+    return p ? '<tr><td class="num" style="width:50px">' + ord(p.place) + '</td><td><a href="#/event/' + ev.id + '">' + esc(ev.name) + '</a></td><td class="num accent">' + money(p.prize) + "</td></tr>" : "";
   }).join("");
-  var res = allResults().filter(function (x) { return x.s.a === name || x.s.b === name; });
-  return '<a class="back" href="#/teams">← All teams</a>' +
-    '<div class="hero">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="object-fit:contain;background:var(--panel-2)">' : "") +
-    "<div><h1>" + esc(name) + '</h1><div class="meta"><span>' + esc(t.tag) + "</span></div></div></div>" +
-    '<div class="cols"><div><section><h2>Roster</h2><div class="card">' + roster + "</div></section>" +
-    (placings ? '<section><h2>Placements</h2><div class="card list"><table><tr><th>#</th><th>Event</th><th class="num">Prize</th></tr>' + placings + "</table></div></section>" : "") +
-    "</div><div><section><h2>Results</h2><div class=\"card list\">" +
-    (res.length ? res.map(function (x) { return '<div class="stage">' + esc(x.t.name) + " · " + esc(x.s.stage) + "</div>" + matchRow(x.s); }).join("") : '<div class="empty">No results yet.</div>') +
-    "</div></section></div></div>";
+  var res = [];
+  DATA.tournaments.forEach(function (ev) {
+    ev.series.forEach(function (s) { if (s.sa != null && (s.a === name || s.b === name)) res.push(matchRow(s, shortName(ev.name) + " · " + s.stage)); });
+  });
+  return '<div class="wrap"><a class="back" href="#/teams">← All teams</a>' +
+    '<div class="box team-hero">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : "") + "<div><h1>" + esc(name) + '</h1><div class="ev-meta"><span>' + esc(t.tag) + "</span></div></div></div>" +
+    '<section class="cols"><div><h2>Roster</h2><div class="box team-card">' + rosterGrid(t.players) + "</div>" +
+    (placings ? '<h2 style="margin-top:22px">Placements</h2><div class="box"><table><tr><th class="num">#</th><th>Event</th><th class="num">Prize</th></tr>' + placings + "</table></div>" : "") +
+    '</div><div><h2>Results</h2><div class="box mlist">' + (res.length ? res.join("") : '<div class="empty">No results yet.</div>') + "</div></div></section></div>";
 }
 
 function render() {
-  var h = location.hash.replace(/^#\/?/, "");
-  var parts = h.split("/");
+  var parts = location.hash.replace(/^#\/?/, "").split("/");
   var html, nav = "home";
   if (parts[0] === "events") { html = viewEvents(); nav = "events"; }
   else if (parts[0] === "event") { html = viewEvent(parts[1]); nav = "events"; }
@@ -357,16 +389,14 @@ function render() {
   v.innerHTML = html;
   v.scrollTop = 0;
   document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === nav); });
-  v.querySelectorAll("[data-region]").forEach(function (b) {
-    b.onclick = function () { REGION_FILTER = b.dataset.region; render(); };
-  });
+  v.querySelectorAll("[data-region]").forEach(function (b) { b.onclick = function () { REGION = b.dataset.region; render(); }; });
 }
 
 fetch("data.json", { cache: "no-store" })
   .then(function (r) { return r.json(); })
   .then(function (d) {
     DATA = d;
-    document.getElementById("snap").textContent = "Data: " + d.source + " · snapshot " + d.snapshot;
+    document.getElementById("snap").textContent = "Snapshot " + d.snapshot;
     window.addEventListener("hashchange", render);
     render();
   })
