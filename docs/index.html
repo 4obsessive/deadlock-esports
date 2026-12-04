@@ -198,6 +198,10 @@
   .board td.num.w { color: var(--accent, #3ddc97); } .board td.num.l { color: #e5636a; }
   .allnote { margin: 4px 0 10px; }
   .mwin { color: var(--accent); margin-left: 4px; }
+  .livetag { color: #fff; background: var(--lose); padding: 0 5px; border-radius: 2px; font: 700 11px var(--cond); letter-spacing: .08em; }
+  .chart { position: relative; }
+  .krow { position: relative; height: 24px; }
+  .krow img { position: absolute; top: 3px; width: 18px; height: 18px; border-radius: 50%; transform: translateX(-50%); background: #0d100f; border: 1px solid var(--line-2); }
   .board .pname { display: flex; align-items: center; gap: 7px; font: 700 14px var(--body); white-space: nowrap; }
   .board .kda { font: 700 14px var(--cond); letter-spacing: .04em; white-space: nowrap; }
   .bbtn { background: none; border: 1px solid var(--line-2); color: var(--muted); font: 700 11px var(--cond); letter-spacing: .1em; padding: 2px 7px; cursor: pointer; border-radius: 2px; }
@@ -269,7 +273,7 @@ function eventCard(t) {
   var left = c
     ? '<div class="champ">' + badge(c) + "<span>" + esc(c) + "</span></div>"
     : '<span class="muted up">' + (t.teams.length ? t.teams.length + " teams" : "Teams TBA") + "</span>";
-  return '<a class="box ev" href="#/event/' + t.id + '"><div class="ev-top"><img class="ev-logo" src="' + esc(t.logo) + '" alt="">' +
+  return '<a class="box ev" href="#/event/' + t.id + '"><div class="ev-top">' + (t.logo ? '<img class="ev-logo" src="' + esc(t.logo) + '" alt="">' : "") +
     '<div><div class="ev-name">' + esc(t.name) + '</div><div class="ev-meta"><span>' + dateRange(t) + "</span><span>" + esc(t.region) +
     "</span><span>" + esc(t.organizer) + "</span></div></div></div>" +
     '<div class="ev-foot">' + left + "<span>" + status(t.status) + ' &nbsp;<span class="prize">' + money(t.prize) + "</span></span></div></a>";
@@ -277,7 +281,7 @@ function eventCard(t) {
 
 function seriesHref(t, i) {
   var s = t.series[i];
-  return s && s.maps && s.maps.some(function (x) { return x.stats; }) ? "#/series/" + t.id + "/" + i : null;
+  return s && s.maps && s.maps.some(function (x) { return x.stats || x.live; }) ? "#/series/" + t.id + "/" + i : null;
 }
 
 // With href the whole row links to the series page (no nested team links).
@@ -313,7 +317,11 @@ function viewHome() {
   var done = DATA.tournaments.filter(function (t) { return t.status === "completed"; }).sort(function (a, b) { return a.end < b.end ? 1 : -1; });
   var latest = [];
   done.forEach(function (t) { t.series.slice(0, 3).forEach(function (s, i) { latest.push(matchRow(s, shortName(t.name) + " · " + s.stage, seriesHref(t, i))); }); });
-  return '<div class="wrap"><section><h2>Upcoming</h2><div class="grid">' + up.map(eventCard).join("") + "</div></section>" +
+  var live = [];
+  DATA.tournaments.forEach(function (t) { t.series.forEach(function (s, i) {
+    if ((s.maps || []).some(function (x) { return x.live; })) live.push(matchRow(s, shortName(t.name) + " · " + s.stage + " · LIVE", seriesHref(t, i)));
+  }); });
+  return '<div class="wrap">' + (live.length ? '<section style="margin-bottom:30px"><h2>Live now</h2><div class="box mlist">' + live.join("") + "</div></section>" : "") + '<section><h2>Upcoming</h2><div class="grid">' + up.map(eventCard).join("") + "</div></section>" +
     '<section class="cols" style="margin-top:30px"><div><h2>Latest results</h2><div class="box mlist">' + latest.slice(0, 8).join("") + "</div></div>" +
     '<div><h2>Recent events</h2><div class="grid">' + done.map(eventCard).join("") + "</div></div></section></div>";
 }
@@ -373,7 +381,7 @@ function viewEvent(id) {
   var t = DATA.tournaments.filter(function (x) { return x.id === id; })[0];
   if (!t) return '<div class="empty">Event not found.</div>';
   var hero = '<a class="back" href="#/events">← All events</a><div class="box hero">' +
-    '<div class="hero-title"><img src="' + esc(t.logo) + '" alt=""><h1>' + esc(t.name) + "</h1></div>" +
+    '<div class="hero-title">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : "") + "<h1>" + esc(t.name) + "</h1></div>" +
     '<div class="hero-info"><div class="kv"><div><span>Location</span><b>Online · ' + esc(t.region) + "</b></div><div><span>Date</span><b>" + dateRange(t, true) +
     "</b></div>" + (t.mvp ? "<div><span>MVP</span><b>" + esc(t.mvp) + "</b></div>" : "") + "<div><span>Status</span><b>" + esc(t.status) + "</b></div></div>" +
     '<div class="kv right"><div><span>Prize pool</span><b>' + money(t.prize) + "</b></div></div></div></div>";
@@ -445,15 +453,16 @@ function viewSeries(evId, idx, mapNo) {
   if (!s) return '<div class="empty">Series not found.</div>';
   var maps = s.maps || [];
   var withStats = maps.filter(function (m) { return m.stats; });
-  var all = withStats.length > 1 && (!mapNo || mapNo === "all");
-  var cur = all ? -1 : Math.min(+(mapNo || 1), maps.length) - 1;
+  var liveIdx = maps.map(function (m) { return !!m.live; }).lastIndexOf(true);
+  var all = withStats.length > 1 && (mapNo === "all" || (!mapNo && liveIdx < 0));
+  var cur = all ? -1 : !mapNo && liveIdx >= 0 ? liveIdx : Math.min(+(mapNo || 1), maps.length) - 1;
   var head = '<a class="back" href="#/event/' + t.id + '">← ' + esc(t.name) + '</a><div class="box">' +
-    '<div class="sr-head"><div class="sr-score ' + (s.sa > s.sb ? "w" : "l") + '">' + s.sa + '</div>' +
+    '<div class="sr-head"><div class="sr-score ' + (s.sa == null ? "" : s.sa > s.sb ? "w" : "l") + '">' + (s.sa == null ? "–" : s.sa) + '</div>' +
     '<div class="sr-team">' + badge(s.a) + tlink(s.a) + '</div>' +
     '<div class="sr-mid"><b>' + esc(s.stage) + "</b>" + esc(shortName(t.name)) + "<br>" + dateRange(t, true) + "</div>" +
-    '<div class="sr-team r">' + tlink(s.b) + badge(s.b) + '</div><div class="sr-score ' + (s.sb > s.sa ? "w" : "l") + '">' + s.sb + "</div></div>" +
+    '<div class="sr-team r">' + tlink(s.b) + badge(s.b) + '</div><div class="sr-score ' + (s.sb == null ? "" : s.sb > s.sa ? "w" : "l") + '">' + (s.sb == null ? "–" : s.sb) + "</div></div>" +
     '<div class="maptabs">' + (withStats.length > 1 ? '<button data-map="all" class="' + (all ? "on" : "") + '">All matches</button>' : "") + maps.map(function (m, i) {
-      return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.stats ? ' <span class="mwin" id="mwin' + i + '"></span>' : " <small>no stats</small>") + "</button>";
+      return '<button data-map="' + (i + 1) + '" class="' + (i === cur ? "on" : "") + '">Map ' + (i + 1) + (m.live ? ' <span class="livetag">LIVE</span>' : m.stats ? ' <span class="mwin" id="mwin' + i + '"></span>' : " <small>no stats</small>") + "</button>";
     }).join("") + '<span class="mid" id="mapid"></span></div><div id="mapview"><div class="empty">Loading map…</div></div></div>';
   setTimeout(function () { if (all) loadAll(s, withStats); else loadMap(t, s, maps[cur]); mapWinners(maps); }, 0);
   return '<div class="wrap">' + head + '<div class="src">Match data: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> · series: <a href="' +
@@ -464,6 +473,7 @@ function loadMap(t, s, map) {
   var box = document.getElementById("mapview");
   if (!box || !map) return;
   document.getElementById("mapid").textContent = "Match ID " + map.id;
+  if (map.live) { startLive(s, map, box); return; }
   if (!map.stats) { box.innerHTML = '<div class="empty">No stats available for this map.</div>'; return; }
   Promise.all([ASSETS || getJSON("assets.json"), MATCHES[map.id] || getJSON("matches/" + map.id + ".json")]).then(function (r) {
     ASSETS = r[0]; MATCHES[map.id] = r[1];
@@ -533,28 +543,212 @@ function allHtml(s, ms) {
     '<div class="boards">' + board(sides[0]) + board(sides[1]) + "</div>";
 }
 
+/* ---------- live maps: deadlock-api streams the match broadcast while it is played ---------- */
+// One live SQL query over the broadcast (Server-Sent Events). The server sends rows in batches
+// of 8192, so a sparse query (one row every few seconds) would wait an hour for its first batch:
+// every player row of every tick comes through (about 80 KB/s) and the page samples it.
+// Rules rows (pauses, winner) ride in the same stream so its batches keep flowing.
+var API = "https://api.deadlock-api.com";
+var TICKS = 64;
+var LIVE = null;
+var LIVE_Q = (function () {
+  var G = function (c, as) { return 'CAST("m_PlayerDataGlobal__' + c + '" AS BIGINT) AS ' + as; };
+  var R = function (c) { return '"m_pGameRules__' + c + '"'; };
+  return 'SELECT tick, CAST("m_unEconAccountID" AS BIGINT) AS acc, CAST("m_iTeamNum" AS BIGINT) AS t, ' +
+    [G("m_nHeroID", "h"), G("m_iPlayerKills", "k"), G("m_iDeaths", "d"), G("m_iPlayerAssists", "a"), G("m_iGoldNetWorth", "s"),
+     G("m_iHeroDamage", "g"), G("m_iLastHits", "lh"), G("m_iLevel", "l")].join(", ") +
+    ", CAST(NULL AS BIGINT) AS pz, CAST(NULL AS BIGINT) AS ps, CAST(NULL AS BIGINT) AS w" +
+    ' FROM CCitadelPlayerController WHERE "m_unEconAccountID" > 0 UNION ALL SELECT tick' + ", NULL".repeat(10) +
+    ", CAST(" + R("m_nTotalPausedTicks") + " AS BIGINT), CASE WHEN " + R("m_bGamePaused") + " THEN CAST(" + R("m_nPauseStartTick") +
+    " AS BIGINT) ELSE -1 END, CAST(" + R("m_iWinningTeam") + " AS BIGINT) FROM CCitadelGameRulesProxy";
+})();
+
+function stopLive() {
+  if (!LIVE) return;
+  LIVE.stopped = true;
+  if (LIVE.es) LIVE.es.close();
+  clearTimeout(LIVE.retry); clearInterval(LIVE.timer);
+  LIVE = null;
+}
+
+function normName(s) { return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+// Roster alias for a Steam name such as "C9 Zeno", as tools/build_matches.py matches them.
+function rosterAlias(steam, roster, tag) {
+  var n = normName(steam), t = normName(tag);
+  if (t && n.indexOf(t) === 0 && n.length > t.length) n = n.slice(t.length);
+  for (var i = 0; i < roster.length; i++) {
+    var a = normName(roster[i]);
+    if (a && (a === n || (n.length >= 3 && (a.indexOf(n) === 0 || n.indexOf(a) === 0 || a.slice(-n.length) === n)))) return roster[i];
+  }
+  return null;
+}
+
+// Hero icons for every hero: a live match may use one no finished map in assets.json used.
+var ALL_HEROES = null;
+function heroAssets() {
+  if (ALL_HEROES) return ALL_HEROES;
+  ALL_HEROES = Promise.all([ASSETS || getJSON("assets.json"), getJSON(API + "/v1/assets/heroes").catch(function () { return []; })]).then(function (r) {
+    ASSETS = r[0];
+    r[1].forEach(function (h) {
+      if (!ASSETS.heroes[h.id]) ASSETS.heroes[h.id] = { name: h.name, img: (h.images || {}).icon_image_small_webp || (h.images || {}).icon_image_small || "" };
+    });
+  });
+  return ALL_HEROES;
+}
+
+function startLive(s, map, box) {
+  stopLive();
+  var L = LIVE = { s: s, map: map, box: box, players: {}, rules: [], snaps: {}, deaths: [], state: "connecting", note: "", dirty: true, names: null, sideA: 2 };
+  heroAssets().then(function () { L.dirty = true; });
+  connectLive(L);
+  L.timer = setInterval(function () { if (L.dirty) drawLive(L); }, 1500);
+  drawLive(L);
+}
+
+function connectLive(L) {
+  if (L.stopped) return;
+  var es = L.es = new EventSource(API + "/v1/matches/demo/live/query?match_id=" + L.map.id + "&query=" + encodeURIComponent(LIVE_Q));
+  es.onmessage = function (e) {
+    var r; try { r = JSON.parse(e.data); } catch (x) { return; }
+    liveRow(L, r);
+  };
+  es.addEventListener("status", function (e) { if (L.state !== "live") { L.state = "waiting"; L.note = e.data || ""; L.dirty = true; } });
+  es.addEventListener("end", function () { L.state = "ended"; es.close(); L.dirty = true; });
+  es.addEventListener("error", function (e) {
+    // A server "error" event carries data; a dropped connection has none. EventSource would
+    // reconnect on its own and start a new query each time: retry ourselves, slowly.
+    es.close();
+    if (L.state === "ended" || L.stopped) return;
+    if (e.data) L.note = e.data;
+    L.state = L.state === "live" ? "reconnecting" : "error";
+    L.dirty = true;
+    L.retry = setTimeout(function () { connectLive(L); }, 20000);
+  });
+}
+
+function liveRow(L, r) {
+  if (r.pz != null) {
+    L.rules.push(r);
+    if (r.w === 2 || r.w === 3) L.winner = r.w;
+    L.dirty = true;
+    return;
+  }
+  if (r.acc == null) return;
+  var p = L.players[r.acc] || (L.players[r.acc] = { acc: r.acc, tick: -1 });
+  if (r.tick < p.tick) return;
+  var d = r.d || 0;
+  if (p.d != null && d > p.d) L.deaths.push([r.tick, r.t, r.h]);
+  p.tick = r.tick; p.t = r.t; p.h = r.h || 0; p.k = r.k || 0; p.d = d; p.a = r.a || 0;
+  p.s = r.s || 0; p.g = r.g || 0; p.lh = r.lh || 0; p.l = r.l || 0;
+  if (r.tick % TICKS === 0) {
+    var sn = L.snaps[r.tick] || (L.snaps[r.tick] = {});
+    sn[r.acc] = [r.t, p.s];
+  }
+  if (L.state !== "live") { L.state = "live"; L.note = ""; }
+  L.lastTick = Math.max(L.lastTick || 0, r.tick);
+  L.dirty = true;
+}
+
+// Match clock at a tick: paused time does not count, and a running pause freezes it.
+function liveClock(L, tick) {
+  var pz = 0, ps = -1;
+  for (var i = 0; i < L.rules.length; i++) {
+    if (L.rules[i].tick > tick) continue;
+    pz = L.rules[i].pz; ps = L.rules[i].ps;
+  }
+  return Math.max(0, ((ps >= 0 && tick >= ps ? ps : tick) - pz) / TICKS);
+}
+
+function liveNames(L) {
+  if (L.names) return;
+  L.names = {};
+  var accs = Object.keys(L.players);
+  getJSON(API + "/v1/players/steam?account_ids=" + accs.join(",")).then(function (list) {
+    list.forEach(function (x) { L.names[x.account_id] = x.personaname || ""; });
+    // Which in-game team (2 or 3) is series team a: the one with more of its roster.
+    var ra = team(L.s.a).players.map(function (x) { return player(x).name; });
+    var score = { 2: 0, 3: 0 };
+    accs.forEach(function (acc) { if (rosterAlias(L.names[acc], ra, team(L.s.a).tag)) score[L.players[acc].t]++; });
+    if (score[3] > score[2]) L.sideA = 3;
+    L.dirty = true;
+  }).catch(function () {});
+}
+
+function liveMatch(L) {
+  var now = liveClock(L, L.lastTick || 0);
+  var side = function (num, name) {
+    var info = team(name), roster = info.players.map(function (x) { return player(x).name; });
+    var cc = {}; info.players.forEach(function (x) { var p = player(x); cc[p.name] = p.cc; });
+    var ps = Object.keys(L.players).map(function (k) { return L.players[k]; }).filter(function (p) { return p.t === num; }).map(function (p) {
+      var steam = (L.names || {})[p.acc] || "";
+      var alias = rosterAlias(steam, roster, info.tag);
+      return { name: alias || steam.replace(new RegExp("^\\s*" + info.tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+", "i"), "") || "Player",
+               cc: alias ? cc[alias] : null, hero: p.h, k: p.k, d: p.d, a: p.a, souls: p.s, pdmg: p.g, lh: p.lh, level: p.l, build: null };
+    }).sort(function (x, y) { return y.souls - x.souls; });
+    return { name: name, won: L.winner === num, kills: ps.reduce(function (n, p) { return n + p.k; }, 0),
+             souls: ps.reduce(function (n, p) { return n + p.souls; }, 0), players: ps };
+  };
+  var a = L.sideA, b = a === 2 ? 3 : 2;
+  var lead = Object.keys(L.snaps).map(Number).sort(function (x, y) { return x - y; }).filter(function (t) {
+    return Object.keys(L.snaps[t]).length >= 10;
+  }).map(function (t) {
+    var sn = L.snaps[t], diff = 0;
+    Object.keys(sn).forEach(function (acc) { diff += sn[acc][0] === a ? sn[acc][1] : -sn[acc][1]; });
+    return [liveClock(L, t), diff];
+  });
+  // A death puts the victim's hero on the row of the team that got the kill.
+  var kills = L.deaths.map(function (x) { return [liveClock(L, x[0]), x[1] === a ? 1 : 0, x[2]]; });
+  return { id: L.map.id, duration: Math.max(now, 60), teams: [side(a, L.s.a), side(b, L.s.b)], lead: lead, kills: kills, live: true };
+}
+
+function drawLive(L) {
+  L.dirty = false;
+  if (document.getElementById("mapview") !== L.box) { stopLive(); return; }
+  var tag = document.getElementById("mapid");
+  if (L.state === "live" || L.state === "ended" || (L.state === "reconnecting" && L.lastTick)) {
+    if (Object.keys(L.players).length >= 10) liveNames(L);
+    var m = liveMatch(L);
+    var paused = L.rules.length && L.rules[L.rules.length - 1].ps >= 0;
+    tag.innerHTML = L.state === "ended" ? "Match ID " + L.map.id + " · ended"
+      : '<span class="livetag">● LIVE</span> ' + clock(liveClock(L, L.lastTick)) + (paused ? " · paused" : "") + (L.state === "reconnecting" ? " · reconnecting" : "");
+    L.box.innerHTML = (m.lead.length && m.lead[0][0] < 30 ? "" : '<div class="legend allnote">The chart starts when you opened the match: the live broadcast only sends from that point on</div>') + mapHtml(m);
+    return;
+  }
+  tag.textContent = "Match ID " + L.map.id;
+  var msg = L.state === "connecting" ? "Connecting to the live broadcast…"
+    : L.state === "waiting" ? "Waiting for the broadcast to start… " + esc(L.note)
+    : "Live data not available right now (" + esc(L.note || "connection lost") + "). Retrying in 20 s.";
+  L.box.innerHTML = '<div class="empty">' + msg + "</div>";
+}
+
 function leadChart(m) {
   var W = 1000, H = 190, P = 34, lead = m.lead;
-  var max = Math.max(5000, Math.max.apply(null, lead.map(function (x) { return Math.abs(x[1]); })));
+  var max = Math.max(5000, Math.max.apply(null, lead.map(function (x) { return Math.abs(x[1]); }).concat([0])));
   var step = max > 40000 ? 20000 : max > 20000 ? 10000 : 5000;
   max = Math.ceil(max / step) * step;
   var x = function (t) { return P + (W - P - 6) * t / m.duration; };
   var y = function (v) { return H / 2 - (H / 2 - 12) * v / max; };
   var line = lead.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1); }).join("");
-  var area = line + "L" + x(m.duration) + "," + y(0) + "L" + x(0) + "," + y(0) + "Z";
+  var area = lead.length ? line + "L" + x(lead[lead.length - 1][0]) + "," + y(0) + "L" + x(lead[0][0]) + "," + y(0) + "Z" : "";
   var grid = "";
   for (var v = -max; v <= max; v += step) {
     grid += '<line x1="' + P + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v ? "#1c2321" : "#2d3632") + '"/>' +
       '<text x="' + (P - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v > 0 ? "+" : "") + kfmt(v) + "</text>";
   }
   for (var tm = 300; tm < m.duration; tm += 300) grid += '<text x="' + x(tm) + '" y="' + (H - 2) + '" text-anchor="middle">' + tm / 60 + ":00</text>";
-  return '<div class="chart"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
+  var krow = function (side) {
+    return '<div class="krow">' + (m.kills || []).filter(function (k) { return k[1] === side; }).map(function (k) {
+      var h = ASSETS.heroes[k[2]] || { name: "", img: "" };
+      return '<img src="' + esc(h.img) + '" title="' + esc(h.name) + " · " + clock(k[0]) + '" style="left:' + (100 * x(k[0]) / W).toFixed(2) + '%">';
+    }).join("") + "</div>";
+  };
+  return '<div class="chart">' + (m.kills ? krow(0) : "") + '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
     '<defs><clipPath id="cpTop"><rect x="0" y="0" width="' + W + '" height="' + y(0) + '"/></clipPath>' +
     '<clipPath id="cpBot"><rect x="0" y="' + y(0) + '" width="' + W + '" height="' + H + '"/></clipPath></defs>' + grid +
     '<path d="' + area + '" fill="#3ddc9733" clip-path="url(#cpTop)"/><path d="' + area + '" fill="#e5636a33" clip-path="url(#cpBot)"/>' +
     '<path d="' + line + '" fill="none" stroke="#3ddc97" stroke-width="2" clip-path="url(#cpTop)"/><path d="' + line + '" fill="none" stroke="#e5636a" stroke-width="2" clip-path="url(#cpBot)"/>' +
     '<text x="' + (P + 6) + '" y="14" style="fill:#3ddc97">' + esc(team(m.teams[0].name).tag) + ' ahead</text><text x="' + (P + 6) + '" y="' + (H - 14) + '" style="fill:#e5636a">' + esc(team(m.teams[1].name).tag) + " ahead</text>" +
-    "</svg></div>";
+    "</svg>" + (m.kills ? krow(1) : "") + "</div>";
 }
 
 function buildHtml(p) {
@@ -573,8 +767,8 @@ function boardHtml(tm, side) {
       '<td><img class="hico" src="' + esc(h.img) + '" title="' + esc(h.name) + '" alt="' + esc(h.name) + '"></td>' +
       '<td class="kda"><span class="w">' + p.k + '</span> / <span class="l">' + p.d + "</span> / " + p.a + "</td>" +
       '<td class="num">' + kfmt(p.souls) + '</td><td class="num">' + kfmt(p.pdmg) + '</td><td class="num">' + p.lh + "</td>" +
-      '<td><button class="bbtn" data-build="' + id + '">Build</button></td></tr>' +
-      '<tr class="buildrow" id="' + id + '" hidden><td colspan="7">' + buildHtml(p) + "</td></tr>";
+      (p.build ? '<td><button class="bbtn" data-build="' + id + '">Build</button></td></tr>' +
+      '<tr class="buildrow" id="' + id + '" hidden><td colspan="7">' + buildHtml(p) + "</td></tr>" : "<td></td></tr>");
   }).join("");
   return '<div class="board"><table><tr><th class="' + (tm.won ? "w" : "l") + '">' + esc(tm.name) + (tm.won ? " · win" : "") +
     '</th><th></th><th>K / D / A</th><th class="num">Souls</th><th class="num">Dmg</th><th class="num">LH</th><th></th></tr>' + rows + "</table></div>";
@@ -598,6 +792,7 @@ document.addEventListener("click", function (e) {
 });
 
 function render() {
+  stopLive();
   var parts = location.hash.replace(/^#\/?/, "").split("/");
   var html, nav = "home";
   if (parts[0] === "events") { html = viewEvents(); nav = "events"; }

@@ -122,9 +122,52 @@
     "CN:Cakef",
     "RU:zoob3s"
    ]
+  },
+  "Amber": {
+   "tag": "AMB",
+   "logo": "",
+   "players": []
+  },
+  "Sapphire": {
+   "tag": "SAP",
+   "logo": "",
+   "players": []
   }
  },
  "tournaments": [
+  {
+   "id": "live-test",
+   "name": "Live Test (not a real event)",
+   "organizer": "Test",
+   "region": "EU",
+   "status": "live",
+   "start": "2026-12-04",
+   "end": "2026-12-04",
+   "prize": 0,
+   "url": "https://deadlock-api.com",
+   "logo": "",
+   "teams": [
+    "Amber",
+    "Sapphire"
+   ],
+   "placements": [],
+   "series": [
+    {
+     "stage": "Test match",
+     "a": "Amber",
+     "b": "Sapphire",
+     "sa": null,
+     "sb": null,
+     "url": "https://deadlock-api.com",
+     "maps": [
+      {
+       "id": 148543656,
+       "live": true
+      }
+     ]
+    }
+   ]
+  },
   {
    "id": "nocturne-swim-6",
    "name": "Nocturne Swim 6",
