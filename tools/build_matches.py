@@ -47,6 +47,67 @@ def fetch(url, name):
     return body
 
 
+def demo_query(mid, name, sql):
+    """Rows of a SQL query over a finished match's demo (deadlock-api, async job), cached; None on failure."""
+    path = os.path.join(CACHE, "demo", "%d_%s.json" % (mid, name))
+    if os.path.exists(path):
+        return json.load(open(path, encoding="utf-8"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    hdr = {"User-Agent": UA, "Content-Type": "application/json"}
+    body = json.dumps({"match_id": mid, "query": sql, "format": "ndjson"}).encode()
+    try:
+        job = json.loads(urllib.request.urlopen(urllib.request.Request(API + "/v1/matches/demo/query", data=body, headers=hdr, method="POST"), timeout=60).read())
+        for _ in range(60):
+            st = json.loads(urllib.request.urlopen(urllib.request.Request(API + "/v1/matches/demo/query/" + job["job_id"], headers=hdr), timeout=60).read())
+            if st.get("status") not in ("queued", "running", "pending", "processing"):
+                break
+            time.sleep(4)
+        if st.get("status") != "done":
+            print("   demo query failed:", st.get("error") or st.get("status"))
+            return None
+        raw = urllib.request.urlopen(urllib.request.Request(st["result_url"], headers=hdr), timeout=120).read()
+        if st["result_url"].endswith(".zst"):
+            from compression import zstd  # Python 3.14+
+            raw = zstd.decompress(raw)
+    except urllib.error.URLError as e:
+        print("   demo query failed:", e)
+        return None
+    rows = [json.loads(l) for l in raw.decode().splitlines() if l.strip()]
+    json.dump(rows, open(path, "w", encoding="utf-8"))
+    print("  demo query", name, mid, len(rows), "rows")
+    return rows
+
+
+# team_objective_id from the match metadata: the kind of objective and its lane.
+def objective(oid):
+    if 1 <= oid <= 4:
+        return "G", oid          # guardian
+    if 5 <= oid <= 8:
+        return "W", oid - 4      # walker
+    if oid == 9:
+        return "P", 0            # patron
+    if oid in (10, 11):
+        return "S", oid - 9      # shrine
+    if 12 <= oid <= 15:
+        return "BG", oid - 11    # base guardian
+    return None, 0
+
+
+def rifts(mid):
+    """[(game second, in-game team 0/1 that captured)] for each Rift capture, from the demo."""
+    R = '"m_pGameRules__%s"'
+    rows = demo_query(mid, "koth", "SELECT tick, " + R % "m_nKothScoringTeam" + " AS st, " + R % "m_nTotalPausedTicks" + " AS pz FROM CCitadelGameRulesProxy")
+    if rows is None:
+        return None
+    out, prev = [], None
+    for r in sorted(rows, key=lambda r: r["tick"]):
+        st = r.get("st")
+        if st in (2, 3) and prev not in (2, 3):
+            out.append((round((r["tick"] - (r.get("pz") or 0)) / 64), st - 2))
+        prev = st
+    return out
+
+
 def norm(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]", "", s.lower())
@@ -74,8 +135,8 @@ def main():
 
     for t in data["tournaments"]:
         for s in t["series"]:
-            if not s.get("url"):
-                continue
+            if not s.get("url") or any(x.get("live") for x in s.get("maps") or []):
+                continue  # live maps stream in the browser: nothing to build
             print(t["name"], "-", s["stage"], s["a"], "vs", s["b"])
             html = fetch(s["url"], "edl/" + s["url"].rsplit("/", 1)[1] + ".html").decode("utf-8", "replace")
             found = re.findall(r'status:"completed"[^}]{0,80}?deadlockMatchId:(\d+|null),oracleMatchId:(\d+|null)', html)
@@ -145,16 +206,35 @@ def main():
                 for tm in out["teams"]:
                     for pl in tm["players"]:
                         del pl["nw"]
+                # Chart markers. Kills: [second, index of the team that got it, victim hero].
+                # Objectives: [second, index of the team that took it, kind, lane].
+                idx = lambda team: 0 if team == side_a else 1
+                out["kills"] = sorted([d["game_time_s"], idx(1 - p["team"]), p["hero_id"]]
+                                      for p in m["players"] for d in p.get("death_details") or [])
+                objs = []
+                for o in m.get("objectives") or []:
+                    kind, lane = objective(o["team_objective_id"])
+                    if kind and o.get("destroyed_time_s"):
+                        objs.append([o["destroyed_time_s"], idx(1 - o["team"]), kind, lane])
+                for b in m.get("mid_boss") or []:
+                    objs.append([b["destroyed_time_s"], idx(b["team_claimed"]), "MB", 0])
+                for t_s, team in rifts(mid) or []:
+                    objs.append([t_s, idx(team), "R", 0])
+                out["objs"] = sorted(objs)
                 json.dump(out, open(os.path.join(DOCS, "matches", "%d.json" % mid), "w", encoding="utf-8"), separators=(",", ":"))
                 print("   map", mid, "->", " vs ".join("%s %d" % (x["name"], x["kills"]) for x in out["teams"]),
                       "| unmatched:", [pl["name"] for tm in out["teams"] for pl in tm["players"] if not pl["cc"]])
 
+    # Every playable hero and every shop item, not only the ones finished maps used: live maps
+    # can show any of them.
+    used_heroes |= {h for h, x in heroes.items() if x.get("player_selectable") and not x.get("disabled")}
+    used_items |= {i for i, x in items.items() if x.get("type") == "upgrade" and x.get("shopable")}
     assets = {
         "heroes": {str(h): {"name": heroes[h]["name"], "img": heroes[h]["images"].get("icon_image_small_webp") or heroes[h]["images"].get("icon_image_small")}
                    for h in sorted(used_heroes) if h in heroes},
         "items": {str(i): {"name": items[i]["name"], "img": items[i].get("shop_image_webp") or items[i].get("image_webp"),
                            "slot": items[i].get("item_slot_type"), "tier": items[i].get("item_tier")}
-                  for i in sorted(used_items)},
+                  for i in sorted(used_items) if i in items},
     }
     json.dump(assets, open(os.path.join(DOCS, "assets.json"), "w", encoding="utf-8"), separators=(",", ":"))
     json.dump(data, open(os.path.join(DOCS, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

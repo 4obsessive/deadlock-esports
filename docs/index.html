@@ -201,7 +201,14 @@
   .livetag { color: #fff; background: var(--lose); padding: 0 5px; border-radius: 2px; font: 700 11px var(--cond); letter-spacing: .08em; }
   .chart { position: relative; }
   .krow { position: relative; height: 24px; }
-  .krow img { position: absolute; top: 3px; width: 18px; height: 18px; border-radius: 50%; transform: translateX(-50%); background: #0d100f; border: 1px solid var(--line-2); }
+  .krow .mk { position: absolute; top: 3px; transform: translateX(-50%); line-height: 0; }
+  .krow .mk:hover { z-index: 6; }
+  .krow img { width: 18px; height: 18px; border-radius: 50%; background: #0d100f; border: 1px solid var(--line-2); }
+  .ob { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; padding: 0 3px; border-radius: 3px; text-align: center; font: 700 10px var(--cond); color: #0a0c0b; background: #8fa39b; }
+  .ob-G { background: #c9a26b; } .ob-W { background: #e0875a; } .ob-BG { background: #d0665f; } .ob-S { background: #63c6d6; }
+  .ob-P { background: #f2d16b; } .ob-MB { background: #b48ce8; } .ob-R { background: #3ddc97; }
+  .mk:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: #000e; color: #fff; font: 600 11px var(--cond); letter-spacing: .04em; padding: 3px 7px; border-radius: 3px; line-height: 1.3; pointer-events: none; }
   .board .pname { display: flex; align-items: center; gap: 7px; font: 700 14px var(--body); white-space: nowrap; }
   .board .kda { font: 700 14px var(--cond); letter-spacing: .04em; white-space: nowrap; }
   .bbtn { background: none; border: 1px solid var(--line-2); color: var(--muted); font: 700 11px var(--cond); letter-spacing: .1em; padding: 2px 7px; cursor: pointer; border-radius: 2px; }
@@ -545,23 +552,40 @@ function allHtml(s, ms) {
 
 /* ---------- live maps: deadlock-api streams the match broadcast while it is played ---------- */
 // One live SQL query over the broadcast (Server-Sent Events). The server sends rows in batches
-// of 8192, so a sparse query (one row every few seconds) would wait an hour for its first batch:
-// every player row of every tick comes through (about 80 KB/s) and the page samples it.
-// Rules rows (pauses, winner) ride in the same stream so its batches keep flowing.
+// of 8192, so a sparse query (a row every few seconds) would wait an hour for its first batch.
+// Every player row of every tick comes through, but its columns are only filled every 32 ticks
+// (items every 64): the other rows are a bare {"tick": n}, about 20 KB/s in all. Game rules
+// (pauses, winner, Rift, Rejuvenator) and boss kills ride in the same stream.
 var API = "https://api.deadlock-api.com";
 var TICKS = 64;
 var LIVE = null;
 var LIVE_Q = (function () {
-  var G = function (c, as) { return 'CAST("m_PlayerDataGlobal__' + c + '" AS BIGINT) AS ' + as; };
+  var cols = ["acc", "t", "h", "k", "d", "a", "s", "g", "lh", "l", "up", "pz", "ps", "w", "ks", "ra", "rs", "bo", "bt", "bc"];
+  var G = function (c) { return 'CAST("m_PlayerDataGlobal__' + c + '" AS BIGINT)'; };
   var R = function (c) { return '"m_pGameRules__' + c + '"'; };
-  return 'SELECT tick, CAST("m_unEconAccountID" AS BIGINT) AS acc, CAST("m_iTeamNum" AS BIGINT) AS t, ' +
-    [G("m_nHeroID", "h"), G("m_iPlayerKills", "k"), G("m_iDeaths", "d"), G("m_iPlayerAssists", "a"), G("m_iGoldNetWorth", "s"),
-     G("m_iHeroDamage", "g"), G("m_iLastHits", "lh"), G("m_iLevel", "l")].join(", ") +
-    ", CAST(NULL AS BIGINT) AS pz, CAST(NULL AS BIGINT) AS ps, CAST(NULL AS BIGINT) AS w" +
-    ' FROM CCitadelPlayerController WHERE "m_unEconAccountID" > 0 UNION ALL SELECT tick' + ", NULL".repeat(10) +
-    ", CAST(" + R("m_nTotalPausedTicks") + " AS BIGINT), CASE WHEN " + R("m_bGamePaused") + " THEN CAST(" + R("m_nPauseStartTick") +
-    " AS BIGINT) ELSE -1 END, CAST(" + R("m_iWinningTeam") + " AS BIGINT) FROM CCitadelGameRulesProxy";
+  var every = function (n, e) { return "CASE WHEN tick % " + n + " = 0 THEN " + e + " END"; };
+  var ctrl = { acc: every(32, 'CAST("m_unEconAccountID" AS BIGINT)'), t: every(32, 'CAST("m_iTeamNum" AS BIGINT)'),
+    h: every(32, G("m_nHeroID")), k: every(32, G("m_iPlayerKills")), d: every(32, G("m_iDeaths")), a: every(32, G("m_iPlayerAssists")),
+    s: every(32, G("m_iGoldNetWorth")), g: every(32, G("m_iHeroDamage")), lh: every(32, G("m_iLastHits")), l: every(32, G("m_iLevel")),
+    up: every(64, '"m_PlayerDataGlobal__m_vecUpgrades"') };
+  var rules = { pz: "CAST(" + R("m_nTotalPausedTicks") + " AS BIGINT)",
+    ps: "CASE WHEN " + R("m_bGamePaused") + " THEN CAST(" + R("m_nPauseStartTick") + " AS BIGINT) ELSE -1 END",
+    w: "CAST(" + R("m_iWinningTeam") + " AS BIGINT)", ks: "CAST(" + R("m_nKothScoringTeam") + " AS BIGINT)",
+    ra: "CAST(" + R("m_tAmberRejuvExpireTime") + " AS DOUBLE)", rs: "CAST(" + R("m_tSapphireRejuvExpireTime") + " AS DOUBLE)" };
+  var boss = { bo: "CAST(objective_mask_change AS BIGINT)", bt: "CAST(objective_team AS BIGINT)", bc: "CAST(entity_killed_class AS BIGINT)" };
+  var sel = function (d, src) {
+    return "SELECT tick, " + cols.map(function (c) { return (d[c] || "NULL") + " AS " + c; }).join(", ") + " FROM " + src;
+  };
+  return [sel(ctrl, 'CCitadelPlayerController WHERE "m_unEconAccountID" > 0'), sel(rules, "CCitadelGameRulesProxy"), sel(boss, "BossKilledEvent")].join(" UNION ALL ");
 })();
+
+// Kinds of objective on the chart, keyed like the match JSON. Lanes are numbered 1-3 from the
+// objective ids 1, 3 and 4 (lane 2 is not on the map).
+var OBJ = { G: "Guardian", W: "Walker", BG: "Base Guardian", S: "Shrine", P: "Patron", MB: "Mid Boss", R: "Rift" };
+var LANE = { 1: 1, 2: 2, 3: 2, 4: 3 };
+// BossKilledEvent entity_killed_class -> kind; objective_mask_change is the objective id.
+var BOSS_CLASS = { 5: "G", 29: "W", 30: "BG", 28: "S", 31: "P" };
+function objLane(kind, id) { return kind === "G" ? id : kind === "W" ? id - 4 : kind === "BG" ? id - 11 : kind === "S" ? id - 9 : 0; }
 
 function stopLive() {
   if (!LIVE) return;
@@ -583,25 +607,13 @@ function rosterAlias(steam, roster, tag) {
   return null;
 }
 
-// Hero icons for every hero: a live match may use one no finished map in assets.json used.
-var ALL_HEROES = null;
-function heroAssets() {
-  if (ALL_HEROES) return ALL_HEROES;
-  ALL_HEROES = Promise.all([ASSETS || getJSON("assets.json"), getJSON(API + "/v1/assets/heroes").catch(function () { return []; })]).then(function (r) {
-    ASSETS = r[0];
-    r[1].forEach(function (h) {
-      if (!ASSETS.heroes[h.id]) ASSETS.heroes[h.id] = { name: h.name, img: (h.images || {}).icon_image_small_webp || (h.images || {}).icon_image_small || "" };
-    });
-  });
-  return ALL_HEROES;
-}
-
 function startLive(s, map, box) {
   stopLive();
-  var L = LIVE = { s: s, map: map, box: box, players: {}, rules: [], snaps: {}, deaths: [], state: "connecting", note: "", dirty: true, names: null, sideA: 2 };
-  heroAssets().then(function () { L.dirty = true; });
+  var L = LIVE = { s: s, map: map, box: box, players: {}, rules: [], snaps: {}, deaths: [], objs: [], state: "connecting",
+                   note: "", dirty: true, names: null, sideA: 2, ks: null, ra: 0, rs: 0 };
+  Promise.resolve(ASSETS || getJSON("assets.json")).then(function (a) { ASSETS = a; L.dirty = true; });
   connectLive(L);
-  L.timer = setInterval(function () { if (L.dirty) drawLive(L); }, 1500);
+  L.timer = setInterval(function () { if (L.dirty && ASSETS) drawLive(L); }, 1500);
   drawLive(L);
 }
 
@@ -637,27 +649,64 @@ function eventText(data) {
   return t.replace(/\s*\(attempt \d+:?/i, " (").replace(/, retrying\.*/i, "");
 }
 
+// Items in m_vecUpgrades come as 16 hex digits, the item id little-endian in the first 8.
+function itemId(hex) { return parseInt(hex.substr(6, 2) + hex.substr(4, 2) + hex.substr(2, 2) + hex.substr(0, 2), 16); }
+
+function addObj(L, tick, team, kind, lane) {
+  if (L.objs.some(function (o) { return o[2] === kind && o[3] === lane && o[1] === team && (kind !== "MB" && kind !== "R" || o[0] === tick); })) return;
+  L.objs.push([tick, team, kind, lane]);
+}
+
 function liveRow(L, r) {
+  if (r.tick > (L.lastTick || 0)) L.lastTick = r.tick;
+  if (L.state !== "live") { L.state = "live"; L.note = ""; }
+  L.dirty = true;
+  if (r.bc != null) {
+    var kind = BOSS_CLASS[r.bc];
+    if (kind && (r.bt === 2 || r.bt === 3)) addObj(L, r.tick, r.bt === 2 ? 3 : 2, kind, LANE[objLane(kind, r.bo)] || 0);
+    return;
+  }
   if (r.pz != null) {
     L.rules.push(r);
     if (r.w === 2 || r.w === 3) L.winner = r.w;
-    L.dirty = true;
+    // Rift: the scoring team is set when a team captures it.
+    if ((r.ks === 2 || r.ks === 3) && L.ks !== r.ks && L.ks !== null) addObj(L, r.tick, r.ks, "R", 0);
+    if (r.ks != null) L.ks = r.ks;
+    // Mid Boss: the team whose Rejuvenator timer is set. When both timers move a few ticks
+    // apart, the later one is the team that kept it (as the match results show).
+    [["ra", 2], ["rs", 3]].forEach(function (x) {
+      var v = r[x[0]] || 0;
+      if (v > L[x[0]] + 1 && L[x[0] + "0"]) {
+        var last = L.objs.filter(function (o) { return o[2] === "MB"; }).pop();
+        if (last && r.tick - last[0] < 128) last[1] = x[1]; else L.objs.push([r.tick, x[1], "MB", 0]);
+      }
+      L[x[0]] = v; L[x[0] + "0"] = true;
+    });
     return;
   }
-  if (r.acc == null) return;
-  var p = L.players[r.acc] || (L.players[r.acc] = { acc: r.acc, tick: -1 });
+  if (r.acc == null || (r.t !== 2 && r.t !== 3)) return;  // spectators and casters have team 1
+  var p = L.players[r.acc] || (L.players[r.acc] = { acc: r.acc, tick: -1, owned: {}, build: [] });
   if (r.tick < p.tick) return;
   var d = r.d || 0;
   if (p.d != null && d > p.d) L.deaths.push([r.tick, r.t, r.h]);
   p.tick = r.tick; p.t = r.t; p.h = r.h || 0; p.k = r.k || 0; p.d = d; p.a = r.a || 0;
   p.s = r.s || 0; p.g = r.g || 0; p.lh = r.lh || 0; p.l = r.l || 0;
+  if ("up" in r) {
+    var now = {};
+    (r.up || []).forEach(function (h) { now[itemId(h)] = true; });
+    // Items already owned at the first sample were bought before the page connected: no time.
+    var first = !p.seenItems; p.seenItems = true;
+    Object.keys(now).forEach(function (id) { if (!p.owned[id]) p.build.push([+id, first ? -1 : r.tick, 0]); });
+    Object.keys(p.owned).forEach(function (id) {
+      if (now[id]) return;
+      for (var i = p.build.length - 1; i >= 0; i--) if (p.build[i][0] === +id && !p.build[i][2]) { p.build[i][2] = r.tick; break; }
+    });
+    p.owned = now;
+  }
   if (r.tick % TICKS === 0) {
     var sn = L.snaps[r.tick] || (L.snaps[r.tick] = {});
     sn[r.acc] = [r.t, p.s];
   }
-  if (L.state !== "live") { L.state = "live"; L.note = ""; }
-  L.lastTick = Math.max(L.lastTick || 0, r.tick);
-  L.dirty = true;
 }
 
 // Match clock at a tick: paused time does not count, and a running pause freezes it.
@@ -693,8 +742,11 @@ function liveMatch(L) {
     var ps = Object.keys(L.players).map(function (k) { return L.players[k]; }).filter(function (p) { return p.t === num; }).map(function (p) {
       var steam = (L.names || {})[p.acc] || "";
       var alias = rosterAlias(steam, roster, info.tag);
+      var build = p.build.filter(function (b) { return ASSETS.items[b[0]]; }).map(function (b) {
+        return [b[0], b[1] < 0 ? -1 : Math.round(liveClock(L, b[1])), b[2] ? Math.round(liveClock(L, b[2])) : 0];
+      });
       return { name: alias || steam.replace(new RegExp("^\\s*" + info.tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+", "i"), "") || "Player",
-               cc: alias ? cc[alias] : null, hero: p.h, k: p.k, d: p.d, a: p.a, souls: p.s, pdmg: p.g, lh: p.lh, level: p.l, build: null };
+               key: String(p.acc), cc: alias ? cc[alias] : null, hero: p.h, k: p.k, d: p.d, a: p.a, souls: p.s, pdmg: p.g, lh: p.lh, level: p.l, build: build };
     }).sort(function (x, y) { return y.souls - x.souls; });
     return { name: name, won: L.winner === num, kills: ps.reduce(function (n, p) { return n + p.k; }, 0),
              souls: ps.reduce(function (n, p) { return n + p.souls; }, 0), players: ps };
@@ -709,7 +761,8 @@ function liveMatch(L) {
   });
   // A death puts the victim's hero on the row of the team that got the kill.
   var kills = L.deaths.map(function (x) { return [liveClock(L, x[0]), x[1] === a ? 1 : 0, x[2]]; });
-  return { id: L.map.id, duration: Math.max(now, 60), teams: [side(a, L.s.a), side(b, L.s.b)], lead: lead, kills: kills, live: true };
+  var objs = L.objs.map(function (o) { return [liveClock(L, o[0]), o[1] === a ? 0 : 1, o[2], o[3]]; });
+  return { id: L.map.id, duration: Math.max(now, 60), teams: [side(a, L.s.a), side(b, L.s.b)], lead: lead, kills: kills, objs: objs, live: true };
 }
 
 function drawLive(L) {
@@ -748,39 +801,48 @@ function leadChart(m) {
       '<text x="' + (P - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v > 0 ? "+" : "") + kfmt(v) + "</text>";
   }
   for (var tm = 300; tm < m.duration; tm += 300) grid += '<text x="' + x(tm) + '" y="' + (H - 2) + '" text-anchor="middle">' + tm / 60 + ":00</text>";
+  var at = function (t) { return ' style="left:' + (100 * x(t) / W).toFixed(2) + '%"'; };
   var krow = function (side) {
     return '<div class="krow">' + (m.kills || []).filter(function (k) { return k[1] === side; }).map(function (k) {
-      var h = ASSETS.heroes[k[2]] || { name: "", img: "" };
-      return '<img src="' + esc(h.img) + '" title="' + esc(h.name) + " · " + clock(k[0]) + '" style="left:' + (100 * x(k[0]) / W).toFixed(2) + '%">';
+      var h = ASSETS.heroes[k[2]] || { name: "Hero", img: "" };
+      return '<span class="mk" data-tip="' + esc(h.name) + " killed · " + clock(k[0]) + '"' + at(k[0]) + '><img src="' + esc(h.img) + '" alt=""></span>';
     }).join("") + "</div>";
   };
-  return '<div class="chart">' + (m.kills ? krow(0) : "") + '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
+  var orow = function (side) {
+    return '<div class="krow orow">' + (m.objs || []).filter(function (o) { return o[1] === side; }).map(function (o) {
+      var tip = OBJ[o[2]] + (o[3] ? " · lane " + (LANE[o[3]] || o[3]) : "") + " · " + clock(o[0]);
+      return '<span class="mk" data-tip="' + esc(tip) + '"' + at(o[0]) + '><b class="ob ob-' + o[2] + '">' + o[2] + "</b></span>";
+    }).join("") + "</div>";
+  };
+  return '<div class="chart">' + (m.kills ? krow(0) : "") + (m.objs ? orow(0) : "") + '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
     '<defs><clipPath id="cpTop"><rect x="0" y="0" width="' + W + '" height="' + y(0) + '"/></clipPath>' +
     '<clipPath id="cpBot"><rect x="0" y="' + y(0) + '" width="' + W + '" height="' + H + '"/></clipPath></defs>' + grid +
     '<path d="' + area + '" fill="#3ddc9733" clip-path="url(#cpTop)"/><path d="' + area + '" fill="#e5636a33" clip-path="url(#cpBot)"/>' +
     '<path d="' + line + '" fill="none" stroke="#3ddc97" stroke-width="2" clip-path="url(#cpTop)"/><path d="' + line + '" fill="none" stroke="#e5636a" stroke-width="2" clip-path="url(#cpBot)"/>' +
     '<text x="' + (P + 6) + '" y="14" style="fill:#3ddc97">' + esc(team(m.teams[0].name).tag) + ' ahead</text><text x="' + (P + 6) + '" y="' + (H - 14) + '" style="fill:#e5636a">' + esc(team(m.teams[1].name).tag) + " ahead</text>" +
-    "</svg>" + (m.kills ? krow(1) : "") + "</div>";
+    "</svg>" + (m.objs ? orow(1) : "") + (m.kills ? krow(1) : "") + "</div>";
 }
 
+var OPEN_BUILDS = {};
 function buildHtml(p) {
   return '<div class="items">' + p.build.map(function (b) {
     var it = ASSETS.items[b[0]] || { name: "Item " + b[0], img: "", slot: "" };
-    var tip = it.name + " · bought " + clock(b[1]) + (b[2] ? " · sold " + clock(b[2]) : "");
-    return '<div class="it ' + esc(it.slot) + (b[2] ? " sold" : "") + '" title="' + esc(tip) + '"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '"><span>' + clock(b[1]) + "</span></div>";
-  }).join("") + '</div><div class="legend">Purchase order · faded = sold later · hover for item name</div>';
+    var tip = it.name + (b[1] < 0 ? " · bought before you opened the match" : " · bought " + clock(b[1])) + (b[2] ? " · sold " + clock(b[2]) : "");
+    return '<div class="it ' + esc(it.slot) + (b[2] ? " sold" : "") + '" title="' + esc(tip) + '"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '"><span>' + (b[1] < 0 ? "–" : clock(b[1])) + "</span></div>";
+  }).join("") + '</div><div class="legend">Purchase order · faded = sold later · hover for item name' +
+    (p.build.some(function (b) { return b[1] < 0; }) ? " · – = bought before you opened the match" : "") + "</div>";
 }
 
 function boardHtml(tm, side) {
   var rows = tm.players.map(function (p, i) {
     var h = ASSETS.heroes[p.hero] || { name: "Hero " + p.hero, img: "" };
-    var id = "b" + side + i;
+    var id = "b" + side + i, open = OPEN_BUILDS[p.key || p.name];
     return '<tr><td><div class="pname">' + (p.cc ? flag(p.cc) : "") + esc(p.name) + '</div></td>' +
       '<td><img class="hico" src="' + esc(h.img) + '" title="' + esc(h.name) + '" alt="' + esc(h.name) + '"></td>' +
       '<td class="kda"><span class="w">' + p.k + '</span> / <span class="l">' + p.d + "</span> / " + p.a + "</td>" +
       '<td class="num">' + kfmt(p.souls) + '</td><td class="num">' + kfmt(p.pdmg) + '</td><td class="num">' + p.lh + "</td>" +
-      (p.build ? '<td><button class="bbtn" data-build="' + id + '">Build</button></td></tr>' +
-      '<tr class="buildrow" id="' + id + '" hidden><td colspan="7">' + buildHtml(p) + "</td></tr>" : "<td></td></tr>");
+      (p.build ? '<td><button class="bbtn' + (open ? " on" : "") + '" data-build="' + id + '" data-key="' + esc(p.key || p.name) + '">Build</button></td></tr>' +
+      '<tr class="buildrow" id="' + id + '"' + (open ? "" : " hidden") + '><td colspan="7">' + buildHtml(p) + "</td></tr>" : "<td></td></tr>");
   }).join("");
   return '<div class="board"><table><tr><th class="' + (tm.won ? "w" : "l") + '">' + esc(tm.name) + (tm.won ? " · win" : "") +
     '</th><th></th><th>K / D / A</th><th class="num">Souls</th><th class="num">Dmg</th><th class="num">LH</th><th></th></tr>' + rows + "</table></div>";
@@ -795,7 +857,11 @@ function mapHtml(m) {
 
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-build]");
-  if (b) { var row = document.getElementById(b.dataset.build); row.hidden = !row.hidden; b.classList.toggle("on", !row.hidden); return; }
+  if (b) {
+    var row = document.getElementById(b.dataset.build); row.hidden = !row.hidden; b.classList.toggle("on", !row.hidden);
+    OPEN_BUILDS[b.dataset.key] = !row.hidden;
+    return;
+  }
   var mb = e.target.closest && e.target.closest("[data-map]");
   if (mb) {
     var parts = location.hash.split("/");
