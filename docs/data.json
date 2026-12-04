@@ -1,6 +1,6 @@
 {
  "source": "edl.gg",
- "snapshot": "2026-12-03",
+ "snapshot": "2026-12-04",
  "note": "Prototype snapshot copied once from edl.gg. Not live data.",
  "teams": {
   "Leviathan": {
@@ -78,17 +78,50 @@
   "AUSKR": {
    "tag": "AUSKR",
    "logo": "https://media.edl.gg/teams/auskr.png",
-   "players": []
+   "players": [
+    "AU:Fragmaz",
+    "KR:Bischu",
+    "KR:birdring",
+    "KR:Decay",
+    "KR:FaxFox",
+    "AU:Inspo"
+   ]
   },
   "OT": {
    "tag": "OT",
    "logo": "https://media.edl.gg/teams/OT_logo.png",
-   "players": []
+   "players": [
+    "AU:Adam",
+    "AU:sire",
+    "NZ:nicoos",
+    "AU:Whitearmor",
+    "AU:fletch",
+    "AU:ARandomDeadDude"
+   ]
   },
   "Pig8": {
    "tag": "Pig8",
    "logo": "https://media.edl.gg/gallery/team/20ded221-faf9-4860-97da-03291b11a7f7/image.webp?v=1793214983142",
-   "players": []
+   "players": [
+    "CN:Just",
+    "CN:FONO",
+    "CN:SUNDAYY",
+    "CN:Egg Man",
+    "CN:ChocoMint",
+    "RAP:toketeshimae"
+   ]
+  },
+  "Glorp Stone": {
+   "tag": "GS",
+   "logo": "https://media.edl.gg/gallery/team/08c2bc75-432c-4401-8925-c5f4c39b671e/image.webp?v=1786216709482",
+   "players": [
+    "AU:Jai_Stacked",
+    "AU:DiscoVirtuoso",
+    "IN:tirath",
+    "CN:Shiliu88",
+    "CN:Cakef",
+    "RU:zoob3s"
+   ]
   }
  },
  "tournaments": [
@@ -145,15 +178,90 @@
    "name": "Deadlock Night Shift 5 APAC",
    "organizer": "Night Shift",
    "region": "APAC",
-   "status": "upcoming",
+   "status": "completed",
    "start": "2026-12-04",
    "end": "2026-12-04",
    "prize": 500,
-   "url": "https://edl.gg/events",
+   "url": "https://edl.gg/events/deadlock-night-shift-5-apac",
    "logo": "https://media.edl.gg/gallery/organizer/228e5777-7a2c-4628-87f8-1a0d3c3c223f/image.webp?v=1782163147392",
-   "teams": [],
-   "placements": [],
-   "series": []
+   "teams": [
+    "AUSKR",
+    "OT",
+    "Glorp Stone",
+    "Pig8"
+   ],
+   "placements": [
+    {
+     "place": 1,
+     "team": "AUSKR",
+     "prize": 500
+    },
+    {
+     "place": 2,
+     "team": "OT"
+    },
+    {
+     "place": 3,
+     "team": "Glorp Stone"
+    }
+   ],
+   "series": [
+    {
+     "stage": "Grand Final",
+     "a": "AUSKR",
+     "b": "OT",
+     "sa": 2,
+     "sb": 0,
+     "url": "https://edl.gg/events/deadlock-night-shift-5-apac/series/grand-final-1-deadlock-night-shift-5-apac-template-grand-final",
+     "maps": [
+      {
+       "id": 148454807,
+       "stats": true
+      },
+      {
+       "id": 148469221,
+       "stats": true
+      }
+     ]
+    },
+    {
+     "stage": "Challenger",
+     "a": "AUSKR",
+     "b": "Glorp Stone",
+     "sa": 1,
+     "sb": 0,
+     "url": "https://edl.gg/events/deadlock-night-shift-5-apac/series/challenger-1-deadlock-night-shift-5-apac-template-challenger",
+     "maps": [
+      {
+       "id": 148439288,
+       "stats": true
+      }
+     ]
+    },
+    {
+     "stage": "Qualifier",
+     "a": "Glorp Stone",
+     "b": "Pig8",
+     "sa": 2,
+     "sb": 1,
+     "url": "https://edl.gg/events/deadlock-night-shift-5-apac/series/qualifier-1-deadlock-night-shift-5-apac-series-1",
+     "maps": [
+      {
+       "id": 147421263,
+       "stats": true
+      },
+      {
+       "id": 147436408,
+       "stats": true
+      },
+      {
+       "id": 147450517,
+       "stats": true
+      }
+     ]
+    }
+   ],
+   "mvp": "Decay"
   },
   {
    "id": "deadlock-night-shift-67-na",

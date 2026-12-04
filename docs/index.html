@@ -258,7 +258,7 @@ function badge(n) {
   return t.logo ? '<img class="logo" src="' + esc(t.logo) + '" alt="">' : '<div class="tag">' + esc(t.tag.slice(0, 4)) + "</div>";
 }
 function tlink(n, text) { return DATA.teams[n] ? '<a href="#/team/' + slug(n) + '">' + esc(text || n) + "</a>" : esc(text || n); }
-function flag(cc) { return '<img class="flag" src="https://flagcdn.com/w40/' + esc(cc.toLowerCase()) + '.png" alt="' + esc(cc) + '">'; }
+function flag(cc) { return '<img class="flag" src="https://flagcdn.com/w40/' + esc(cc.toLowerCase()) + '.png" alt="' + esc(cc) + '" onerror="this.style.visibility=&quot;hidden&quot;">'; }
 function player(p) { var i = p.indexOf(":"); return { cc: p.slice(0, i), name: p.slice(i + 1) }; }
 function winner(t) { var p = (t.placements || []).filter(function (x) { return x.place === 1; })[0]; return p && p.team; }
 function status(s) { return '<span class="status ' + s + '">' + esc(s) + "</span>"; }
