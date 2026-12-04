@@ -612,18 +612,29 @@ function connectLive(L) {
     var r; try { r = JSON.parse(e.data); } catch (x) { return; }
     liveRow(L, r);
   };
-  es.addEventListener("status", function (e) { if (L.state !== "live") { L.state = "waiting"; L.note = e.data || ""; L.dirty = true; } });
+  es.addEventListener("status", function (e) { if (L.state !== "live") { L.state = "waiting"; L.note = eventText(e.data); L.dirty = true; } });
   es.addEventListener("end", function () { L.state = "ended"; es.close(); L.dirty = true; });
   es.addEventListener("error", function (e) {
     // A server "error" event carries data; a dropped connection has none. EventSource would
     // reconnect on its own and start a new query each time: retry ourselves, slowly.
     es.close();
     if (L.state === "ended" || L.stopped) return;
-    if (e.data) L.note = e.data;
+    if (e.data) L.note = eventText(e.data);
     L.state = L.state === "live" ? "reconnecting" : "error";
     L.dirty = true;
+    if (/never started/i.test(e.data || "")) { L.state = "nobroadcast"; return; }
     L.retry = setTimeout(function () { connectLive(L); }, 20000);
   });
+}
+
+// Status and error events carry {"message": "..."}; "Broadcast has not started yet" is the usual
+// one for the first minutes of a match.
+function eventText(data) {
+  var t = data || "";
+  try { var j = JSON.parse(data); t = j.message || j.error || t; } catch (x) {}
+  if (/never started/i.test(t)) return "Valve never started this match's broadcast, so there is no live data for it. This happens with some matches.";
+  if (/not started yet/i.test(t)) return "Valve has not started this match's broadcast yet, it usually takes a few minutes.";
+  return t.replace(/\s*\(attempt \d+:?/i, " (").replace(/, retrying\.*/i, "");
 }
 
 function liveRow(L, r) {
@@ -716,7 +727,8 @@ function drawLive(L) {
   }
   tag.textContent = "Match ID " + L.map.id;
   var msg = L.state === "connecting" ? "Connecting to the live broadcast…"
-    : L.state === "waiting" ? "Waiting for the broadcast to start… " + esc(L.note)
+    : L.state === "waiting" ? "Waiting for the live broadcast… " + esc(L.note)
+    : L.state === "nobroadcast" ? esc(L.note)
     : "Live data not available right now (" + esc(L.note || "connection lost") + "). Retrying in 20 s.";
   L.box.innerHTML = '<div class="empty">' + msg + "</div>";
 }
